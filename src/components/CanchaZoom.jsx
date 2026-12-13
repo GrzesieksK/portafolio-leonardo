@@ -1,7 +1,8 @@
-import { lazy, Suspense, useEffect, useRef, useState, useCallback } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
 import { useFrames, nearestFrame } from '../hooks/useFrames.js'
 import Palcos from './Palcos.jsx'
 import PalcosGente from './PalcosGente.jsx'
+import PalcoInterior from './PalcoInterior.jsx'
 import PalcosMovil from './PalcosMovil.jsx'
 import Marcador from './Marcador.jsx'
 import GuiaScroll from './GuiaScroll.jsx'
@@ -46,8 +47,6 @@ const QUIETO = 0.004         // por debajo de este avance del paneo la cámara s
 export const VISTA_MOVIL = '(max-width: 767px), (max-width: 1024px) and (max-height: 520px) and (pointer: coarse)'
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
-const cargarInterior = () => import('./PalcoInterior.jsx')
-const PalcoInterior = lazy(cargarInterior)
 
 export default function CanchaZoom({ sectionRef, rangeRef, recorridoRef }) {
   const fondoRef = useRef(null)
@@ -75,9 +74,6 @@ export default function CanchaZoom({ sectionRef, rangeRef, recorridoRef }) {
     io.observe(el)
     return () => io.disconnect()
   }, [cerca, movil, sectionRef])
-  useEffect(() => {
-    if (cerca) cargarInterior().catch(() => {})
-  }, [cerca])
   // v3: fotogramas a 1920 px con nitidez que sube de a poco hasta el último
   const { frames, set } = useFrames({ dir: 'frames-zoom', count: COUNT, enabled: cerca, version: 3 })
   // el paneo se carga cuando el zoom ya va por la mitad (no compite con sus fotogramas)
@@ -276,10 +272,8 @@ export default function CanchaZoom({ sectionRef, rangeRef, recorridoRef }) {
       <Marcador set={set} ref={marcadorRef} seguirRef={seguirRef} />
       {/* clic en un palco con interior: se entra por su puerta (va encima de todo) */}
       {dentro !== null && (
-        <Suspense fallback={null}>
-          <PalcoInterior palco={dentro} set={set} fondoRef={fondoRef} onCerrar={cerrar}
-            tribunaRef={movil ? tribunaRef : null} />
-        </Suspense>
+        <PalcoInterior palco={dentro} set={set} fondoRef={fondoRef} onCerrar={cerrar}
+          tribunaRef={movil ? tribunaRef : null} />
       )}
       {/* scroll 2: la división sale por arriba y queda solo el video (último fotograma) */}
       <div className="zoom__pantalla" aria-hidden="true" />

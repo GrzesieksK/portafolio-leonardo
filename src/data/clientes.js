@@ -1,3 +1,5 @@
+import logoRefuerza from '../../public/clientes/refuerza.png?inline'
+
 /*
   Clientes por palco (de izquierda a derecha, 10 palcos). null = palco libre (se ilumina, sin logo).
   Los 6 clientes van centrados: palcos 3 a 8, con 2 palcos libres a cada lado.
@@ -70,7 +72,7 @@ export const CLIENTES = [
     ],
   },
   {
-    id: 'refuerza', nombre: 'Refuerza', logo: 'clientes/refuerza.png', color: '#ffcf3f', nucleo: '#fff6d8', fondo: '#0f1211', ajuste: 'contain', margen: '13%', interior: SALA, // dorado (el blanco es de los palcos libres)
+    id: 'refuerza', nombre: 'Refuerza', logo: logoRefuerza, color: '#ffcf3f', nucleo: '#fff6d8', fondo: '#0f1211', ajuste: 'contain', margen: '13%', interior: SALA, // dorado (el blanco es de los palcos libres)
     bandera: { tela: '#0f1211', ribete: '#ffcf3f' },
     funciones: ['Edición de videos', 'Redacción de guiones', 'Coordinación de producción audiovisual'],
     // TikTok @refuerza.ingenieria, de más a menos vistas
