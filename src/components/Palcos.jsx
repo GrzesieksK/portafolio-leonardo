@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CLIENTES, palcoDe } from '../data/clientes.js'
+import { CLIENTES, SALA, palcoDe } from '../data/clientes.js'
 import { precargarInterior } from './interiorCarga.js'
 import { control } from './gente/control.js'
 import { Y, BASE, ASIENTOS, f, G, radio, por, xEn, contornoAsientos, bordeVecino } from '../data/palcosGeo.js'
@@ -216,11 +216,10 @@ export default function Palcos({ set, onEntrar, dentro = false, movil = false })
     return () => mo.disconnect()
   }, [])
 
-  // en pantallas anchas (donde se ven los palcos con interior) sus videos se bajan apenas se
-  // llega a esta parte, para que al hacer clic la entrada arranque al instante
+  // Todos los palcos comparten la sala. Prepararla al llegar a la tribuna.
   useEffect(() => {
-    if (final && set === 'lg' && !movil) CLIENTES.forEach((c) => precargarInterior(c?.interior))
-  }, [final, set, movil])
+    if (final) precargarInterior(SALA)
+  }, [final])
 
   // el título vuelve solo si la persona pasa 30 s sin hacer nada en esta parte (sin palco
   // encendido); cualquier movimiento, toque, tecla o scroll vuelve a contar desde cero
