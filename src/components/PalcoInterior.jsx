@@ -85,9 +85,18 @@ const alPrincipio = (v) => new Promise((r) => {
   v.currentTime = 0
   setTimeout(r, 250)
 })
-const termina = (v) => new Promise((r) => {
-  v.addEventListener('ended', r, { once: true })
-  v.addEventListener('pause', r, { once: true })
+// Algunos navegadores dejan play() pendiente o interrumpen el video sin enviar ended.
+const reproducir = (video) => new Promise((resolve) => {
+  const eventos = ['ended', 'pause', 'error', 'abort']
+  const finalizar = () => {
+    clearTimeout(limite)
+    for (const evento of eventos) video.removeEventListener(evento, finalizar)
+    video.pause()
+    resolve()
+  }
+  const limite = setTimeout(finalizar, 3500)
+  for (const evento of eventos) video.addEventListener(evento, finalizar)
+  video.play().catch(finalizar)
 })
 
 export default function PalcoInterior({ palco, set, fondoRef, onCerrar, tribunaRef }) {
@@ -232,11 +241,12 @@ export default function PalcoInterior({ palco, set, fondoRef, onCerrar, tribunaR
       control.palco = palco; control.o = 0            // la gente queda quieta (y debajo, tapada)
       medir()
       const todo = Promise.all([ida.listo, estadio.listo]).then(() => true, () => false)
-      const hayVideo = !reducido && await Promise.race([todo, esperar(4000).then(() => false)])
+      const hayVideo = !reducido && await Promise.race([todo, esperar(1400).then(() => false)])
       if (!vivo || estado !== 'entrando') return
       if (!hayVideo) {   // sin movimiento (o sin video): aparece la foto de adentro
         ver(foto, true)
-        await foto.listo?.catch(() => {})
+        await Promise.race([foto.listo.catch(() => {}), esperar(1200)])
+        if (!vivo || estado !== 'entrando') return
         fundir(1, LENTO)
         await esperar(LENTO)
         control.oculto = true
@@ -253,9 +263,7 @@ export default function PalcoInterior({ palco, set, fondoRef, onCerrar, tribunaR
       fundir(1, FUNDE)   // la foto es igual a la página: solo se van la gente y las líneas
       setTimeout(() => { if (vivo && estado === 'entrando') control.oculto = true }, FUNDE)
       seguir(ida, ENTRADA.entrar)
-      const fin = termina(ida)
-      try { await ida.play() } catch { adentro(); return }   // si el navegador no lo reproduce
-      await fin
+      await reproducir(ida)
       adentro()
     }
 
@@ -287,9 +295,7 @@ export default function PalcoInterior({ palco, set, fondoRef, onCerrar, tribunaR
       if (!vivo) return
       ver(foto, false)   // el primer cuadro de la salida es la misma imagen de adentro
       seguir(vuelta, ENTRADA.salir)
-      const fin = termina(vuelta)
-      try { await vuelta.play() } catch { /* sigue con el fundido */ }
-      await fin
+      await reproducir(vuelta)
       if (!vivo) return
       pintar(0)
       fondo.classList.remove('zoom__fondo--entrando')   // vuelven líneas y escudos
