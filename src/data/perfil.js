@@ -28,7 +28,24 @@ export const PERFIL = {
 const WHATSAPP = '51931389583'   // el del CV 2026
 const CORREO = 'leonardoyactayo@gmail.com'
 const whatsapp = (texto) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`
-const GMAIL = `https://mail.google.com/mail/?view=cm&fs=1&to=${CORREO}`
+const correoCodificado = encodeURIComponent(CORREO)
+const gmailWeb = `https://mail.google.com/mail/?view=cm&fs=1&to=${correoCodificado}`
+const navegador = globalThis.navigator
+const agente = navegador?.userAgent ?? ''
+const esIOS = /iPhone|iPad|iPod/i.test(agente)
+  || (navegador?.platform === 'MacIntel' && navegador.maxTouchPoints > 1)
+
+function enlaceGmail() {
+  if (esIOS) return { href: `googlegmail:///co?to=${correoCodificado}` }
+  if (/Android/i.test(agente)) {
+    return {
+      href: `intent:${CORREO}#Intent;scheme=mailto;action=android.intent.action.SENDTO;package=com.google.android.gm;S.browser_fallback_url=${encodeURIComponent(gmailWeb)};end`,
+    }
+  }
+  return { href: gmailWeb, target: '_blank', rel: 'noopener noreferrer' }
+}
+
+export const ENLACE_GMAIL = enlaceGmail()
 const MENSAJES = {
   general: 'Hola Leonardo, vi tu portafolio y me gustaría conversar contigo.',
   palco: 'Hola Leonardo, vi tu portafolio y quiero que mi marca aparezca en uno de tus palcos.',
@@ -39,8 +56,7 @@ export const DATOS = {
   correo: CORREO,
   telefono: ['+51', '931', '389', '583'],
   cv: 'cv/CV-Leonardo-Yactayo-2026.pdf',   // copia de CV/CV Leonardo Yactayo 2026.pdf
-  // enlaces de cada pantalla: DATOS.enlaces.general / DATOS.enlaces.palco → { whatsapp, gmail }
-  enlaces: Object.fromEntries(Object.entries(MENSAJES).map(([k, texto]) => [k, { whatsapp: whatsapp(texto), gmail: GMAIL }])),
+  enlaces: Object.fromEntries(Object.entries(MENSAJES).map(([k, texto]) => [k, { whatsapp: whatsapp(texto) }])),
 }
 
 export const EDUCACION = [
