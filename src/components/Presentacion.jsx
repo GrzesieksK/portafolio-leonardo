@@ -20,7 +20,7 @@ function Herramienta({ h, i }) {
         {h.icono ? (
           <svg viewBox="0 0 24 24" className="herr__icono"><path d={ICONOS[h.icono]} /></svg>
         ) : (
-          <img src={h.img} alt="" className="herr__icono herr__icono--img" draggable="false" />
+          <img src={h.img} alt="" className="herr__icono herr__icono--img" draggable="false" loading="lazy" decoding="async" />
         )}
       </span>
       <span className="herr__nombre">{h.nombre}</span>

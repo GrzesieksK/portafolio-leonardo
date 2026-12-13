@@ -219,8 +219,8 @@ export default function Palcos({ set, onEntrar, dentro = false, movil = false })
   // en pantallas anchas (donde se ven los palcos con interior) sus videos se bajan apenas se
   // llega a esta parte, para que al hacer clic la entrada arranque al instante
   useEffect(() => {
-    if (final && set === 'lg') CLIENTES.forEach((c) => precargarInterior(c?.interior))
-  }, [final, set])
+    if (final && set === 'lg' && !movil) CLIENTES.forEach((c) => precargarInterior(c?.interior))
+  }, [final, set, movil])
 
   // el título vuelve solo si la persona pasa 30 s sin hacer nada en esta parte (sin palco
   // encendido); cualquier movimiento, toque, tecla o scroll vuelve a contar desde cero

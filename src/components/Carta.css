@@ -77,7 +77,7 @@
     rotateY(calc(var(--mx) * var(--giro)))
     translateZ(calc(var(--alza) * 18px));
 }
-.carta__cuerpo > * {
+.carta__cuerpo > *, .carta__foto {
   position: absolute;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
@@ -156,6 +156,7 @@
 }
 
 /* ---- la foto: más ancha que la carta, apoyada abajo; la cabeza sale por arriba */
+.carta__retrato { display: contents; }
 .carta__foto {
   left: -14%;
   bottom: 0;

@@ -112,7 +112,7 @@
 
   // ---------------------------------------------------------------- SVG
   // fila = true: el cargo y el año van fuera del SVG (celular), el SVG empieza en la cara.
-  function svgMarkup(g, { assets = '/titulo/', fila = false, id = 'tit' } = {}) {
+  function svgMarkup(g, { assets = '/titulo/', fila = false, id = 'tit', pelota = `${assets}${BALL_IMG.file}` } = {}) {
     const top = fila ? g.face.y - g.cap * 0.05 : g.top
     const height = g.height - (top - g.top)
     const fb = imgBox(g.face, FACE, FACE_IMG)
@@ -151,7 +151,7 @@
         </g>
       </g>
       <g class="intro-balon">
-        <image href="${assets}${BALL_IMG.file}" x="${bb.x.toFixed(3)}" y="${bb.y.toFixed(3)}" width="${bb.w.toFixed(3)}" height="${bb.h.toFixed(3)}"/>
+        <image href="${pelota}" x="${bb.x.toFixed(3)}" y="${bb.y.toFixed(3)}" width="${bb.w.toFixed(3)}" height="${bb.h.toFixed(3)}"/>
       </g>`
     return { viewBox: `0 ${top.toFixed(3)} ${g.total.toFixed(3)} ${height.toFixed(3)}`, html }
   }

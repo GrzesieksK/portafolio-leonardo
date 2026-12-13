@@ -82,16 +82,16 @@ export default function Hero({ nextRef, divisionRef, zoomRef, zoomRangeRef, reco
     const canvas = canvasRef.current
     const ctx = canvas.getContext('2d')
     const movil = window.matchMedia(VISTA_MOVIL)
+    let distance = 1
     // progreso 0–1 = cuánto se recorrió la portada (también con la barra lateral)
-    const scrollProgress = () => {
-      const D = rangeRef.current ? rangeRef.current.offsetHeight : 1
-      return clamp(window.scrollY / Math.max(1, D))
-    }
-    let progress = scrollProgress()
-    let drawn = -1
+    const measureRange = () => { distance = Math.max(1, rangeRef.current.offsetHeight) }
+    measureRange()
+    let progress = clamp(window.scrollY / distance)
+    let drawn = null
     let raf = 0
     let last = performance.now()
     let dirty = true
+    let titleProgress = -1, presentationProgress = -1, hintOpacity = -1
     let reveal = 0        // 0–1: aparición de la presentación (por tiempo)
     let llegada = null    // momento en que el video llegó a la cancha
     let vista = false     // la presentación ya apareció completa una vez
@@ -106,6 +106,8 @@ export default function Hero({ nextRef, divisionRef, zoomRef, zoomRangeRef, reco
     const ro = new ResizeObserver(resize)
     ro.observe(canvas)
     resize()
+    const rangeObserver = new ResizeObserver(measureRange)
+    rangeObserver.observe(rangeRef.current)
 
     const draw = (img) => {
       const cw = canvas.width, ch = canvas.height
@@ -117,36 +119,37 @@ export default function Hero({ nextRef, divisionRef, zoomRef, zoomRangeRef, reco
     const tick = (now) => {
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now
-      const t = scrollProgress()
+      const y = window.scrollY
+      const t = clamp(y / distance)
       progress += (t - progress) * (1 - Math.exp(-dt * 14))  // suaviza saltos de la barra lateral
       if (Math.abs(t - progress) < 0.001) progress = t
 
       const vp = progress
       const idx = Math.round(vp * (FRAME_COUNT - 1))
       const img = nearestFrame(frames.current, idx)
-      if (img && (idx !== drawn || dirty)) {
+      if (img && (img !== drawn || dirty)) {
         draw(img)
-        drawn = frames.current[idx] ? idx : -1   // si faltaba, reintenta al cargar
+        drawn = img
         dirty = false
       }
 
-      const ts = titleStyle(vp)
-      const el = titleRef.current
-      if (el) {
+      if (vp !== titleProgress) {
+        titleProgress = vp
+        const ts = titleStyle(vp)
+        const el = titleRef.current
         el.style.transform = ts.transform
         el.style.opacity = ts.opacity
         el.style.filter = ts.filter
         el.style.visibility = ts.opacity < 0.01 ? 'hidden' : 'visible'
+        shadeRef.current.style.opacity = 1 - smooth(clamp(vp / 0.55))
       }
-      if (shadeRef.current) shadeRef.current.style.opacity = 1 - smooth(clamp(vp / 0.55)) // se aclara junto con el título
 
       // Al llegar a la cancha: se ve sola PRES_ESPERA_MS y luego, sin hacer scroll,
       // se oscurece en su lugar y la presentación aparece subiendo a su posición.
       // Si sigues bajando antes de tiempo, aparece enseguida; si subes, se va.
-      const D = rangeRef.current ? rangeRef.current.offsetHeight : 1
       // el video ya llegó a la cancha (sin esperar la cola lenta del frenado)
       const enCancha = t >= 0.98 && progress >= 0.95
-      const masAbajo = window.scrollY > D + 2
+      const masAbajo = y > distance + 2
       if (enCancha && llegada === null) llegada = now
       if (!enCancha && !masAbajo) llegada = null
       if (masAbajo) reveal = Math.min(1, reveal + (dt * 1000) / 300)
@@ -166,14 +169,17 @@ export default function Hero({ nextRef, divisionRef, zoomRef, zoomRangeRef, reco
         }
       }
       pausaRef.current = !vista && pausaDesde !== null
-      if (veloRef.current) veloRef.current.style.opacity = smooth(clamp(rp / VELO_TO)).toFixed(3)
       const pt = clamp((rp - PRES_FROM) / (1 - PRES_FROM))
       const opacidadPresentacion = smooth(pt)
-      if (hintRef.current) {
-        hintRef.current.style.opacity = 1 - (movil.matches ? opacidadPresentacion : clamp(vp * 6))
+      const hint = 1 - (movil.matches ? opacidadPresentacion : clamp(vp * 6))
+      if (hint !== hintOpacity) {
+        hintOpacity = hint
+        hintRef.current.style.opacity = hint
       }
       const pres = nextRef.current
-      if (pres) {
+      if (pres && rp !== presentationProgress) {
+        presentationProgress = rp
+        veloRef.current.style.opacity = smooth(clamp(rp / VELO_TO)).toFixed(3)
         pres.style.opacity = opacidadPresentacion.toFixed(3)
         pres.style.setProperty('--pres-subida', `${((1 - easeOut(pt)) * PRES_SUBIDA).toFixed(1)}px`)
         pres.classList.toggle('pres--visible', rp > PRES_FROM)
@@ -182,7 +188,7 @@ export default function Hero({ nextRef, divisionRef, zoomRef, zoomRangeRef, reco
       raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
-    return () => { cancelAnimationFrame(raf); ro.disconnect() }
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); rangeObserver.disconnect() }
   }, [frames, set, nextRef])
 
   const ready = firstReady && titleReady
@@ -190,9 +196,9 @@ export default function Hero({ nextRef, divisionRef, zoomRef, zoomRangeRef, reco
   const [startIntro, setStartIntro] = useState(false)
   useEffect(() => {
     if (!ready) return
-    const t = setTimeout(() => setStartIntro(true), 250)
+    const t = setTimeout(() => setStartIntro(true), set === 'movil' ? 0 : 250)
     return () => clearTimeout(t)
-  }, [ready])
+  }, [ready, set])
   // Red de seguridad 2: pase lo que pase (video o fuente lentos), a los 8 s de
   // abrir la página el scroll queda libre
   useEffect(() => {
@@ -215,13 +221,18 @@ export default function Hero({ nextRef, divisionRef, zoomRef, zoomRangeRef, reco
       aria-label="Portada"
     >
       <div ref={stickyRef} className="hero__fija">
+      {set === 'movil' && (
+        <img className="hero__poster" src="frames/movil/001.webp?v=2" alt="" fetchPriority="high" />
+      )}
       <canvas ref={canvasRef} className="hero__video" aria-hidden="true" />
       <div ref={shadeRef} className="hero__sombra" aria-hidden="true" />
       <div ref={veloRef} className="hero__velo" aria-hidden="true" />
 
       <div className="hero__titulo">
         <div ref={titleRef} className="hero__titulo-movil">
-          {firstReady && <Titulo onReady={onTitleReady} start={startIntro} onIntroDone={onIntroDone} followPointer={introDone} />}
+          {(set === 'movil' || firstReady) && (
+            <Titulo movil={set === 'movil'} onReady={onTitleReady} start={startIntro} onIntroDone={onIntroDone} followPointer={introDone} />
+          )}
         </div>
       </div>
 

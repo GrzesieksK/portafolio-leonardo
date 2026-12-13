@@ -148,7 +148,10 @@ export default function Carta({ ref, abierta, onAbrir }) {
                 <span className="carta__destello" />
               </span>
               <span className="carta__brillo" />
-              <img className="carta__foto" src={PERFIL.foto} alt="" draggable="false" decoding="async" />
+              <picture className="carta__retrato">
+                <source media="(max-width: 520px)" srcSet="optimizado/leonardo.webp" />
+                <img className="carta__foto" src={PERFIL.foto} alt="" draggable="false" decoding="async" />
+              </picture>
               <span className="carta__pie">
                 <span className="carta__tag"><Bandera /> {PERFIL.etiquetas[0]}</span>
                 <span className="carta__nombre">{nombre}</span>

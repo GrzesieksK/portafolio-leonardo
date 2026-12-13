@@ -289,7 +289,10 @@ export default function Ficha({ fase, cartaRef, onFin, onCerrar }) {
       <div className="ficha__capa ficha__rejilla" aria-hidden="true">
         <div className="ficha__marco">
           <div ref={fotoRef} className="ficha__foto">
-            <img src={PERFIL.foto} alt="" draggable="false" decoding="async" />
+            <picture>
+              <source media="(max-width: 520px)" srcSet="optimizado/leonardo.webp" />
+              <img src={PERFIL.foto} alt="" draggable="false" decoding="async" />
+            </picture>
           </div>
         </div>
       </div>

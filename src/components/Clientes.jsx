@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import './Clientes.css'
 
 /*
@@ -46,8 +47,19 @@ function Cinta() {
 }
 
 export default function Clientes({ divisionRef }) {
+  const [cerca, setCerca] = useState(() => !window.matchMedia('(max-aspect-ratio: 4/5), (max-width: 860px)').matches)
+
+  useEffect(() => {
+    if (cerca) return
+    const io = new IntersectionObserver(([entrada]) => {
+      if (entrada.isIntersecting) setCerca(true)
+    }, { rootMargin: '480px 0px' })
+    io.observe(divisionRef.current)
+    return () => io.disconnect()
+  }, [cerca, divisionRef])
+
   return (
-    <div className="zona-clientes">
+    <div className={`zona-clientes${cerca ? '' : ' zona-clientes--espera'}`}>
       <section ref={divisionRef} className="dc" aria-label="Clientes">
         <div className="dc__tira dc__tira--arriba" aria-hidden="true">
           <div className="dc__papel" style={{ clipPath: rasgado(7) }} />
@@ -67,7 +79,12 @@ export default function Clientes({ divisionRef }) {
           <div className="dc__pelota-x">
             <span className="dc__sombra" />
             <div className="dc__pelota-y">
-              <img className="dc__pelota-img" src="titulo/pelota-3d.webp" alt="" draggable="false" decoding="async" />
+              {cerca && (
+                <picture>
+                  <source media="(max-width: 767px)" srcSet="optimizado/pelota.webp" />
+                  <img className="dc__pelota-img" src="titulo/pelota-3d.webp" alt="" draggable="false" decoding="async" />
+                </picture>
+              )}
             </div>
           </div>
         </div>

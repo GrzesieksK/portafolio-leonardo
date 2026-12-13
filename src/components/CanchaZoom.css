@@ -370,3 +370,4 @@
 @media (max-aspect-ratio: 4/5), (max-width: 860px) {
   .zoom__velo { background: rgba(4, 7, 5, 0.8); }
 }
+.zoom__fondo.zoom__fondo--espera { background-image: none; }

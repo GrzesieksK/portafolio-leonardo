@@ -16,7 +16,7 @@ const MOBILE = '(max-aspect-ratio: 4/5)'
 const MIN_LABEL_PX = 8 // si en escritorio el cargo quedara más chico, se usa la línea aparte
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-export default function Titulo({ onReady, start = false, onIntroDone, followPointer }) {
+export default function Titulo({ movil, onReady, start = false, onIntroDone, followPointer }) {
   const [g, setG] = useState(null)
   const [fila, setFila] = useState(() => window.matchMedia(MOBILE).matches)
   const ref = useRef(null)
@@ -27,13 +27,14 @@ export default function Titulo({ onReady, start = false, onIntroDone, followPoin
   const doneRef = useRef(onIntroDone)
   useEffect(() => { doneRef.current = onIntroDone }, [onIntroDone])
   const id = 'tit' + useId().replace(/[^a-zA-Z0-9]/g, '')
+  const pelota = movil ? 'optimizado/pelota.webp' : `${ASSETS}pelota-3d.webp`
 
   // 1) fuente e imágenes (cara, iris y pelota) listas → medir
   useEffect(() => {
     let alive = true
     const cargar = (file) => {
       const img = new Image()
-      img.src = ASSETS + file
+      img.src = file === 'pelota-3d.webp' ? pelota : ASSETS + file
       return img.decode().catch(() => {})
     }
     Promise.all([
@@ -48,7 +49,7 @@ export default function Titulo({ onReady, start = false, onIntroDone, followPoin
         onReady?.()
       })
     return () => { alive = false }
-  }, [onReady])
+  }, [onReady, pelota])
 
   // 2) escritorio o celular
   useEffect(() => {
@@ -69,9 +70,9 @@ export default function Titulo({ onReady, start = false, onIntroDone, followPoin
   // Conservar los nodos que anima GSAP cuando la portada vuelve a renderizar.
   const markup = useMemo(() => {
     if (!g) return null
-    const { html, viewBox } = Rig.svgMarkup(g, { assets: ASSETS, fila, id })
+    const { html, viewBox } = Rig.svgMarkup(g, { assets: ASSETS, fila, id, pelota })
     return { viewBox, content: { __html: html } }
-  }, [g, fila, id])
+  }, [g, fila, id, pelota])
 
   // 3) armar la línea de tiempo (queda en su estado inicial: todo oculto)
   useLayoutEffect(() => {
@@ -96,7 +97,7 @@ export default function Titulo({ onReady, start = false, onIntroDone, followPoin
       if (t >= tl.duration()) { tl.progress(1); finish() } else tl.play(t)
     }
     return () => tl.kill()
-  }, [g, fila]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [g, fila, markup]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // 4) arrancar cuando la portada está lista
   useEffect(() => {

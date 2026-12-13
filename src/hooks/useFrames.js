@@ -38,10 +38,14 @@ export function useFrames({ dir = 'frames', count = FRAME_COUNT, enabled = true,
       new Promise((resolve) => {
         const img = new Image()
         img.decoding = 'async'
+        if (dir === 'frames') img.fetchPriority = i === 0 ? 'high' : set === 'movil' ? 'low' : 'auto'
         img.onload = async () => {
+          if (cancelled) { resolve(); return }
           // decode() adelanta el trabajo, pero en pestañas en segundo plano puede
           // quedar esperando: como máximo 250 ms y se usa la imagen igual
-          await Promise.race([img.decode().catch(() => {}), new Promise((r) => setTimeout(r, 250))])
+          let timeout
+          await Promise.race([img.decode().catch(() => {}), new Promise((r) => { timeout = setTimeout(r, 250) })])
+          clearTimeout(timeout)
           if (!cancelled) list[i] = img
           resolve()
         }

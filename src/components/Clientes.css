@@ -177,3 +177,9 @@
   .dc__cinta, .dc__estrella, .dc__pelota-x, .dc__pelota-y, .dc__pelota-img, .dc__sombra { animation: none; }
   .dc__pelota-x { left: 50%; translate: -50% 0; }
 }
+
+.zona-clientes--espera,
+.zona-clientes--espera .dc__papel { background-image: none; }
+.zona-clientes--espera :is(.dc__cinta, .dc__estrella, .dc__pelota-x, .dc__pelota-y, .dc__sombra) {
+  animation-play-state: paused;
+}
