@@ -1,0 +1,117 @@
+/* La portada contiene: la pantalla del video (fija mientras dura la portada),
+   el recorrido que avanza el video y la presentación, que sube sobre la cancha. */
+.hero {
+  position: relative;
+  background: #000;
+}
+/* Recorrido del video: 50% de pantalla por paso */
+.hero__recorrido {
+  height: calc(var(--pasos, 2) * 50vh);
+  height: calc(var(--pasos, 2) * 50svh);
+}
+.hero__fija {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Video (secuencia de fotogramas) */
+.hero__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transform: scale(1.08);
+  transition: opacity 1s ease, transform 1.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hero--listo .hero__video { opacity: 1; transform: none; }
+
+/* Oscurece el estadio inicial para que el título resalte; se va con el scroll */
+.hero__sombra {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 75% 55% at 50% 50%, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.2) 70%, transparent),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.1) 40%, rgba(0, 0, 0, 0.45));
+}
+
+/* Fondo oscuro de la presentación: está fijo sobre la cancha y se oscurece
+   en su lugar mientras la cámara entra a la cancha (no sube desde abajo).
+   Más suave a la izquierda, donde irá la foto. */
+.hero__velo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    linear-gradient(90deg, rgba(4, 7, 5, 0.38) 0%, rgba(4, 7, 5, 0.76) 30%, rgba(4, 7, 5, 0.88) 100%),
+    linear-gradient(0deg, rgba(0, 0, 0, 0.45), transparent 45%);
+}
+@media (max-aspect-ratio: 4/5), (max-width: 860px) {
+  /* en celular el texto recorre toda la pantalla al bajar: oscuro parejo */
+  .hero__velo { background: rgba(4, 7, 5, 0.8); }
+}
+
+/* Título */
+.hero__titulo {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0 4vw;
+  pointer-events: none;
+}
+.hero__titulo-movil {
+  /* 40% más chico que la versión anterior (92vw / 1500px) */
+  width: min(55.2vw, 900px);
+  transform-origin: 50% 50%;
+  will-change: transform, opacity, filter;
+}
+@media (max-aspect-ratio: 4/5) {
+  .hero__titulo { padding: 0 3vw; }
+  /* En celular el título usa más ancho de pantalla, proporcional al formato
+     vertical, para que letras, cargo y año se lean bien */
+  .hero__titulo-movil { width: 86vw; }
+}
+
+/* Indicador de scroll */
+.hero__pista {
+  position: absolute;
+  left: 50%;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  translate: -50% 0;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.85);
+}
+.hero__pista-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+}
+/* la pista de scroll aparece recién cuando termina la intro */
+.hero--intro-lista .hero__pista-in { animation: pista-entra 0.6s 0.1s both; }
+@keyframes pista-entra {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.hero__pista i {
+  width: 1px;
+  height: 36px;
+  background: linear-gradient(rgba(255, 255, 255, 0.9), transparent);
+  animation: pista-linea 1.6s ease-in-out infinite;
+  transform-origin: top;
+}
+@keyframes pista-linea {
+  0% { transform: scaleY(0); }
+  50% { transform: scaleY(1); }
+  100% { transform: scaleY(1); opacity: 0; }
+}
+

@@ -1,0 +1,563 @@
+/* La tele y la banderola de adentro del palco (PalcoTele.jsx). La tele se arma al tamaño ampliado
+   y en la pared va achicada: todo lo de adentro se mide en cqmin (1% del lado corto de la pantalla)
+   para que se vea igual en los dos tamaños. Las medidas del aire (17/11/7/3.5) son las de sala.js
+   (el de arriba se reemplaza por lo que mide la cabecera). */
+
+/* la sala se acerca a la tele y se difumina (el transform lo pone PalcoInterior.jsx) */
+.interior__escena {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  transition: transform 0.6s cubic-bezier(0.22, 0.8, 0.18, 1), filter 0.6s ease;
+}
+.interior--ampliado .interior__escena { filter: blur(7px) brightness(0.42) saturate(0.85); }
+.interior.interior--ampliado .interior__volver { opacity: 0; transform: translateY(-8px); pointer-events: none; }
+
+/* ---------- la tele ---------- */
+.tele {
+  position: absolute;
+  left: 0;
+  top: 0;
+  container-type: size;
+  transform-origin: 0 0;
+  opacity: 0;
+  pointer-events: none;
+  outline: none;
+  transition: transform 0.6s cubic-bezier(0.22, 0.8, 0.18, 1), opacity 0.08s linear;
+}
+.tele--activa {
+  opacity: 1;
+  pointer-events: auto;
+  transition: transform 0.6s cubic-bezier(0.22, 0.8, 0.18, 1), opacity 0.4s ease;
+}
+.tele--ampliada { z-index: 3; }
+.tele--piezas.tele--activa:not(.tele--ampliada) { cursor: zoom-in; }
+
+.tele__vidrio {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 0.3cqmin;
+  background: #040505;
+  transition: box-shadow 0.6s ease, border-radius 0.6s ease;
+}
+.tele--activa .tele__vidrio { animation: tele-encender 0.7s ease-out both; }
+@keyframes tele-encender {
+  0% { opacity: 0; filter: brightness(2.4) saturate(0.4); }
+  35% { opacity: 1; }
+  100% { opacity: 1; filter: none; }
+}
+/* ampliada: el marco de la tele */
+.tele--ampliada .tele__vidrio {
+  border-radius: 1cqmin;
+  box-shadow:
+    0 0 0 1.1cqmin #0b0c0c,
+    0 0 0 calc(1.1cqmin + 1.5px) rgba(255, 255, 255, 0.14),
+    0 4cqmin 14cqmin rgba(0, 0, 0, 0.7);
+}
+.tele:focus-visible .tele__vidrio { outline: 0.5cqmin solid #fff; outline-offset: 0.6cqmin; }
+
+/* el fondo: una cancha con los colores de la marca (franjas de pasto, línea y círculo central) y una
+   luz detrás de las piezas para que resalten */
+.tele__fondo {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 48% 50% at 50% 56%, color-mix(in srgb, var(--marca) 30%, transparent), transparent 72%),
+    radial-gradient(circle at 50% 56%, transparent calc(25cqmin - 1.5px), rgba(255, 255, 255, 0.09) calc(25cqmin - 1.5px) calc(25cqmin + 1.5px), transparent calc(25cqmin + 1.5px)),
+    radial-gradient(circle at 50% 56%, rgba(255, 255, 255, 0.12) 0.9cqmin, transparent calc(0.9cqmin + 1px)),
+    linear-gradient(90deg, transparent calc(50% - 1.5px), rgba(255, 255, 255, 0.08) calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px)),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.03) 0 6.25%, transparent 6.25% 12.5%),
+    linear-gradient(160deg, color-mix(in srgb, var(--marca) 42%, #070808) 0%, color-mix(in srgb, var(--marca) 16%, #050606) 58%, #030404 100%);
+}
+.tele__fondo::before {   /* el borde de la cancha */
+  content: '';
+  position: absolute;
+  inset: 3cqmin;
+  border: 1.5px solid rgba(255, 255, 255, 0.07);
+  border-radius: 0.6cqmin;
+}
+.tele__fondo::after {   /* viñeta */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 75% 70% at 50% 52%, transparent 50%, rgba(0, 0, 0, 0.6));
+}
+
+/* la cabecera: la marca (logo y nombre) a la izquierda y mis funciones a la derecha. Lo que mide de
+   alto lo lee PalcoTele.jsx: las piezas empiezan debajo */
+.tele__cabecera {
+  position: absolute;
+  left: 5cqmin;
+  right: 5cqmin;
+  top: 4.4cqmin;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2.6cqmin 6cqmin;
+  color: #fff;
+}
+.tele__marca {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 2.2cqmin;
+  min-width: 0;
+}
+.tele__rol {
+  display: flex;
+  flex: 0 1 64%;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1.1cqmin;
+  min-width: 0;
+}
+.tele__rol-titulo {
+  font-size: max(1.75cqmin, 8px);
+  letter-spacing: 0.18em;
+  color: color-mix(in srgb, var(--marca) 40%, #fff);
+  opacity: 0.85;
+}
+.tele__funciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.8cqmin;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tele__funciones li {
+  display: flex;
+  align-items: center;
+  gap: 0.9cqmin;
+  padding: 0.8cqmin 1.5cqmin 0.65cqmin 1.2cqmin;
+  border-radius: 99cqmin;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 0.2cqmin rgba(255, 255, 255, 0.2);
+  font-size: max(1.8cqmin, 8px);
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.tele__funciones li::before {   /* el punto del color de la marca */
+  content: '';
+  flex: none;
+  width: 0.9cqmin;
+  height: 0.9cqmin;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--marca) 75%, #fff);
+}
+/* pantalla vertical (celular): las funciones debajo de la marca */
+@container (orientation: portrait) {
+  .tele__cabecera { flex-direction: column; align-items: flex-start; }
+  .tele__rol { flex-basis: auto; align-items: flex-start; max-width: 100%; }
+  .tele__funciones { justify-content: flex-start; }
+  .tele__rol-titulo { font-size: max(2.3cqmin, 8px); }
+  .tele__funciones li { font-size: max(2.6cqmin, 9px); white-space: normal; }
+}
+.tele__logo {
+  display: grid;
+  flex: none;
+  width: max(9.5cqmin, 30px);
+  height: max(9.5cqmin, 30px);
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: 1.6cqmin;
+  box-shadow: 0 0.8cqmin 2.6cqmin rgba(0, 0, 0, 0.5), 0 0 0 0.25cqmin rgba(255, 255, 255, 0.22);
+}
+.tele__logo img { width: 100%; height: 100%; display: block; }
+.tele__nombre { display: flex; flex-direction: column; gap: 0.9cqmin; min-width: 0; }
+.tele__titulo { font-size: max(4.2cqmin, 13px); line-height: 0.92; }
+.tele__resumen { font-size: max(2.2cqmin, 9px); letter-spacing: 0.08em; opacity: 0.7; }
+/* abajo a la izquierda: el nombre de la serie y en qué diapositiva va */
+.tele__pie {
+  position: absolute;
+  left: 5cqmin;
+  bottom: 3.3cqmin;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 1.6cqmin;
+  max-width: 34%;
+  color: #fff;
+  font-size: max(2cqmin, 8px);
+  letter-spacing: 0.1em;
+}
+.tele__serie {
+  overflow: hidden;
+  padding: 0.7cqmin 1.4cqmin 0.55cqmin;
+  border-radius: 0.6cqmin;
+  background: color-mix(in srgb, var(--marca) 34%, rgba(0, 0, 0, 0.5));
+  box-shadow: inset 0.5cqmin 0 0 color-mix(in srgb, var(--marca) 80%, #fff);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tele__cuenta { flex: none; opacity: 0.75; }
+/* pantalla vertical: no hay ancho para todo en una línea, el nombre va encima de los puntos (sala.js
+   le deja más aire abajo a la columna) */
+@container (orientation: portrait) {
+  .tele__pie { bottom: 9cqmin; max-width: 90%; font-size: max(2.4cqmin, 8px); }
+}
+
+/* las diapositivas */
+.tele__pista {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  transition: transform 0.7s cubic-bezier(0.65, 0, 0.25, 1);
+}
+.tele__pagina {
+  flex: 0 0 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 17cqmin 7cqmin 11cqmin;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3.5cqmin;
+}
+.tele__pagina--col { flex-direction: column; padding-bottom: 17cqmin; }
+.tele__pieza {
+  display: block;
+  flex: none;
+  object-fit: cover;
+  border-radius: 1.1cqmin;
+  background: #000;
+  box-shadow: 0 2.6cqmin 7cqmin rgba(0, 0, 0, 0.65), 0 0 0 0.22cqmin rgba(255, 255, 255, 0.18);
+  user-select: none;
+}
+
+.tele__puntos {
+  position: absolute;
+  left: 50%;
+  bottom: 4.2cqmin;
+  z-index: 2;
+  display: flex;
+  gap: 1.4cqmin;
+  transform: translateX(-50%);
+}
+.tele__punto {
+  position: relative;
+  width: 3.4cqmin;
+  height: 0.8cqmin;
+  padding: 0;
+  border: 0;
+  border-radius: 1cqmin;
+  background: rgba(255, 255, 255, 0.32);
+  cursor: pointer;
+  transition: width 0.4s ease, background 0.4s ease;
+}
+.tele__punto::before { content: ''; position: absolute; inset: -1.6cqmin -0.6cqmin; }   /* más fácil de tocar */
+.tele__punto--activo { width: 7cqmin; background: color-mix(in srgb, var(--marca) 55%, #fff); }
+.tele:not(.tele--ampliada) .tele__punto { pointer-events: none; }
+
+/* "ver en grande" (solo en la pared) */
+.tele__ampliar {
+  position: absolute;
+  right: 4cqmin;
+  bottom: 3.4cqmin;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 1.1cqmin;
+  padding: 1.2cqmin 2cqmin 1.05cqmin;
+  border-radius: 99cqmin;
+  background: rgba(0, 0, 0, 0.55);
+  box-shadow: 0 0 0 0.24cqmin rgba(255, 255, 255, 0.6);
+  color: #fff;
+  font-size: max(2.5cqmin, 10px);
+  letter-spacing: 0.05em;
+  opacity: 0.85;
+  transition: opacity 0.3s ease, background 0.2s ease;
+}
+.tele__ampliar span { font-size: 1.3em; line-height: 0; }
+.tele:not(.tele--ampliada):hover .tele__ampliar { opacity: 1; background: rgba(0, 0, 0, 0.8); }
+.tele--ampliada .tele__ampliar { opacity: 0; }
+
+/* sin piezas todavía: el logo grande */
+.tele__vacio {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4cqmin;
+  color: #fff;
+}
+.tele__vacio .tele__logo { width: 34cqmin; height: 34cqmin; border-radius: 3.6cqmin; }
+.tele__vacio .t-label { font-size: max(3cqmin, 11px); letter-spacing: 0.14em; opacity: 0.8; }
+
+/* ampliada: los posts se pueden tocar para verlos solos */
+.tele__pieza--ver { cursor: zoom-in; transition: transform 0.25s ease, box-shadow 0.25s ease; }
+.tele__pieza--ver:hover { transform: translateY(-0.5cqmin); box-shadow: 0 3.4cqmin 8cqmin rgba(0, 0, 0, 0.7), 0 0 0 0.3cqmin rgba(255, 255, 255, 0.55); }
+.tele__pieza--ver:focus-visible { outline: 0.4cqmin solid #fff; outline-offset: 0.5cqmin; }
+
+/* un post solo, en grande (encima de todo lo de la tele) */
+.tele__foco {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: color-mix(in srgb, var(--marca) 10%, rgba(2, 3, 3, 0.97));
+  cursor: zoom-out;
+  animation: foco-aparece 0.25s ease both;
+}
+@keyframes foco-aparece { from { opacity: 0; } }
+.tele__foco-lienzo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 11cqmin;
+  bottom: 13cqmin;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tele__foco-lienzo--desliza {   /* los largos: se recorren hacia abajo */
+  top: 9cqmin;
+  bottom: 9cqmin;
+  align-items: flex-start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.4) transparent;
+}
+.tele__foco-pieza {
+  display: block;
+  flex: none;
+  border-radius: 1cqmin;
+  box-shadow: 0 3cqmin 9cqmin rgba(0, 0, 0, 0.7);
+  cursor: default;
+  user-select: none;
+  animation: foco-pieza 0.3s cubic-bezier(0.22, 0.8, 0.18, 1) both;
+}
+@keyframes foco-pieza { from { opacity: 0; transform: scale(0.96); } }
+.tele__foco-volver {
+  position: absolute;
+  left: 4cqmin;
+  top: 3cqmin;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 1.2cqmin;
+  padding: 1.3cqmin 2.4cqmin 1.1cqmin;
+  border: 0;
+  border-radius: 99cqmin;
+  background: rgba(8, 10, 9, 0.75);
+  box-shadow: 0 0 0 0.22cqmin rgba(255, 255, 255, 0.8);
+  color: #fff;
+  font-size: max(2.2cqmin, 11px);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.tele__foco-volver:hover { background: rgba(8, 10, 9, 0.95); }
+.tele__foco-volver:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.tele__foco-pie {
+  position: absolute;
+  left: 8cqmin;
+  right: 8cqmin;
+  bottom: 3.6cqmin;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: max(2.1cqmin, 11px);
+  line-height: 1.35;
+  text-align: center;
+  pointer-events: none;
+}
+.tele__foco-lienzo--desliza ~ .tele__foco-pie { bottom: 2.4cqmin; }
+/* pantalla vertical: el botón y el pie (que va en 2 líneas) son más altos en proporción */
+@container (orientation: portrait) {
+  .tele__foco-lienzo { top: 14cqmin; bottom: 16cqmin; }
+  .tele__foco-lienzo--desliza { top: 13cqmin; bottom: 15cqmin; }
+}
+
+/* palco libre: la misma pantalla de contacto que la pantalla gigante del final
+   (PantallaContacto.jsx; sus estilos en Marcador.css: .marcador--tele) */
+
+/* reflejo del vidrio (en la pared) */
+.tele__brillo {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(112deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 30%, transparent 44%);
+  transition: opacity 0.6s ease;
+}
+.tele--ampliada .tele__brillo { opacity: 0; }
+
+/* ampliada: clic afuera cierra; flechas y "Cerrar" */
+.sala__cortina { position: absolute; inset: 0; z-index: 2; cursor: zoom-out; }
+.sala__flecha,
+.sala__cerrar {
+  position: absolute;
+  z-index: 4;
+  border: 0;
+  background: rgba(8, 10, 9, 0.72);
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85), 0 6px 22px rgba(0, 0, 0, 0.45);
+  color: #fff;
+  cursor: pointer;
+  animation: sala-aparece 0.35s 0.3s both;
+  transition: background 0.2s ease;
+}
+.sala__flecha {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0 0 3px;
+  border-radius: 50%;
+  font-size: 28px;
+  line-height: 1;
+}
+.sala__cerrar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.sala__flecha:hover,
+.sala__cerrar:hover { background: rgba(8, 10, 9, 0.92); }
+.sala__flecha:focus-visible,
+.sala__cerrar:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@keyframes sala-aparece { from { opacity: 0; transform: translateY(-6px); } }
+
+/* ---------- la banderola (medidas en em: 1em = un décimo de su ancho) ---------- */
+.banderola {
+  position: absolute;
+  width: 10em;
+  height: 22em;
+  opacity: 0;
+  pointer-events: none;
+  filter: drop-shadow(calc(var(--luz) * 0.7em) 0.9em 0.6em rgba(0, 0, 0, 0.4));
+  transition: opacity 0.08s linear;
+}
+.banderola--activa { opacity: 1; transition: opacity 0.5s ease; }
+.banderola__cuerda {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 10em;
+  height: 3.4em;
+  overflow: visible;
+}
+.banderola__cuerda path { fill: none; stroke: #2b2723; stroke-width: 1.4px; vector-effect: non-scaling-stroke; }
+.banderola__clavo {
+  position: absolute;
+  left: 50%;
+  top: -0.35em;
+  width: 0.8em;
+  height: 0.8em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #e8e3da, #6d665d 70%);
+  transform: translateX(-50%);
+}
+.banderola__mueve {
+  position: absolute;
+  left: 0;
+  top: 3.1em;
+  width: 10em;
+  height: 19em;
+  transform-origin: 50% 0;
+  animation: banderola-flamea 6.5s ease-in-out infinite alternate;
+}
+@keyframes banderola-flamea {
+  from { transform: rotate(-0.9deg) skewX(0.6deg); }
+  to { transform: rotate(0.9deg) skewX(-0.6deg); }
+}
+.banderola__palo {   /* la varilla dorada de arriba, con sus puntas */
+  position: absolute;
+  left: -0.8em;
+  top: 0;
+  z-index: 2;
+  width: 11.6em;
+  height: 0.62em;
+  border-radius: 0.4em;
+  background: linear-gradient(180deg, #f6dc98, #c08f35 55%, #7d5a1d);
+}
+.banderola__palo::before,
+.banderola__palo::after {
+  content: '';
+  position: absolute;
+  top: -0.27em;
+  width: 1.15em;
+  height: 1.15em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fbe7b0, #b8862e 60%, #6e4f19);
+}
+.banderola__palo::before { left: -0.7em; }
+.banderola__palo::after { right: -0.7em; }
+.banderola__tela {
+  position: absolute;
+  left: 0;
+  top: 0.3em;
+  width: 10em;
+  height: 17.4em;
+  background: var(--ribete);
+  clip-path: polygon(0 0, 100% 0, 100% 80%, 50% 100%, 0 80%);
+}
+.banderola__tela::after {   /* pliegues y la sombra de la varilla */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.32), transparent 9%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.24), rgba(255, 255, 255, 0.13) 21%, rgba(0, 0, 0, 0.07) 44%, rgba(255, 255, 255, 0.1) 67%, rgba(0, 0, 0, 0.26));
+  pointer-events: none;
+}
+.banderola__centro {
+  position: absolute;
+  left: 0.65em;
+  right: 0.65em;
+  top: 0.55em;
+  bottom: 1.15em;
+  background: var(--tela);
+  clip-path: polygon(0 0, 100% 0, 100% 79%, 50% 100%, 0 79%);
+}
+.banderola__logo {
+  position: absolute;
+  left: 50%;
+  top: 1.25em;
+  display: grid;
+  width: 7.2em;
+  height: 7.2em;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: 0.5em;
+  transform: translateX(-50%);
+}
+.banderola__logo img { width: 100%; height: 100%; display: block; }
+.banderola__franjas {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 9.6em;
+  height: 1.5em;
+  background: linear-gradient(var(--ribete) 0 0.42em, transparent 0.42em 1.08em, var(--ribete) 1.08em);
+}
+.banderola__borla {   /* el cordón con la borla en la punta */
+  position: absolute;
+  left: 50%;
+  top: 17.2em;
+  width: 1.3em;
+  height: 2.2em;
+  background:
+    linear-gradient(90deg, transparent 0.5em, #c99a3c 0.5em 0.8em, transparent 0.8em) top / 100% 0.7em no-repeat,
+    repeating-linear-gradient(90deg, #e6c06a 0 0.12em, #a87a26 0.12em 0.24em) bottom / 100% 1.5em no-repeat;
+  clip-path: polygon(38% 0, 62% 0, 62% 32%, 100% 100%, 0 100%, 38% 32%);
+  transform: translateX(-50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .interior__escena,
+  .tele,
+  .tele__pista { transition-duration: 0.01s !important; }
+  .tele--activa .tele__vidrio,
+  .banderola__mueve,
+  .tele__foco,
+  .tele__foco-pieza { animation: none; }
+}

@@ -1,0 +1,113 @@
+/* El estadio, las líneas y la gente se desplazan juntos a escala de vídeo. */
+.tribuna {
+  position: absolute;
+  inset: 0;
+  overflow: auto hidden;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+.tribuna__plano { position: relative; height: 100%; overflow: clip; }
+.tribuna__foto { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+.tribuna .palcos__aviso {
+  position: fixed;
+  top: max(10svh, env(safe-area-inset-top));
+  width: 90vw;
+  max-width: 12em;
+  font-size: clamp(30px, 9.6vw, 54px);
+  line-height: 0.94;
+  text-wrap: balance;
+}
+.tribuna .palcos__escena {
+  position: fixed;
+  bottom: 10svh;
+  --tam: min(34vw, 21svh);
+}
+.tribuna .palco__area:focus-visible { outline: 2px solid var(--acento); }
+.tribuna__lado,
+.palcos__entrar {
+  position: fixed;
+  pointer-events: auto;
+  border: 1px solid #fffd;
+  color: white;
+  background: #080a09b8;
+  box-shadow: 0 4px 18px #0006;
+  border-radius: 99px;
+  cursor: pointer;
+  touch-action: manipulation;
+  min-height: 44px;
+}
+.tribuna__lado {
+  top: 59%;
+  left: max(14px, env(safe-area-inset-left));
+  width: 44px;
+  font: 400 31px/1 system-ui, sans-serif;
+  padding-bottom: 5px;
+}
+.tribuna__lado--der { right: max(14px, env(safe-area-inset-right)); left: auto; }
+.palcos__entrar {
+  left: 50%;
+  translate: -50% 0;
+  bottom: max(9svh, env(safe-area-inset-bottom));
+  padding: 0 22px;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  z-index: 2;
+}
+.palcos__entrar span { margin-left: 7px; color: var(--acento); }
+.zoom__fondo--entrando:has(.tribuna) :is(.tribuna__lado, .palcos__entrar, .guia--abajo) { visibility: hidden; }
+.zoom__fondo--entrando .tribuna,
+.zoom__fondo--entrando .tribuna .palco__area { pointer-events: none; }
+@media (orientation: landscape) and (max-height: 540px) {
+  .tribuna .palcos__aviso { font-size: 7svh; top: 6svh; max-width: none; }
+  .tribuna .palcos__escena { bottom: 15svh; --tam: 16svh; }
+  .palcos__entrar { bottom: 3svh; min-height: 38px; }
+}
+
+/* Misma sala a pantalla completa. El pan lateral se aplica antes del zoom a la TV. */
+.interior--movil:not(.interior--ampliado) { touch-action: none; user-select: none; }
+.interior--movil .interior__escena,
+.interior--movil .tele { translate: var(--paneo) 0; }
+.interior--movil .interior__marco { overflow: visible; }
+.interior--movil .interior__vidrio {
+  position: absolute;
+  container-type: size;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.interior--movil.interior--listo .interior__vidrio { opacity: 1; }
+.interior__vidrio button {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  border: 0;
+  cursor: zoom-in;
+}
+.interior--movil:has(.interior__vidrio) .tele--piezas:not(.tele--ampliada) .tele__vidrio { background: transparent; }
+.interior--movil:has(.interior__vidrio) .tele--piezas:not(.tele--ampliada) :is(.tele__fondo, .tele__brillo) { opacity: 0; }
+.interior--movil.interior--ampliado { background: #0a0c0b; }
+@media (prefers-reduced-motion: no-preference) {
+  .interior--movil:not(.interior--arrastrando) .interior__escena {
+    transition: translate 0.27s ease-out, transform 0.6s cubic-bezier(0.22, 0.8, 0.18, 1), filter 0.6s ease;
+  }
+  .interior--movil:not(.interior--arrastrando) .tele--activa {
+    transition: translate 0.27s ease-out, transform 0.6s cubic-bezier(0.22, 0.8, 0.18, 1), opacity 0.4s ease;
+  }
+}
+.interior--movil .tribuna__lado { top: auto; bottom: max(6svh, env(safe-area-inset-bottom)); }
+.interior--movil .interior__volver { top: max(18px, env(safe-area-inset-top)); min-height: 42px; }
+.interior--movil .tele__pieza { object-fit: contain; background: transparent; }
+.interior--movil .tele__pista { touch-action: pan-y; }
+.interior--movil .tele__foco-lienzo--desliza { touch-action: pan-y; }
+.interior--movil .tele__ampliar { pointer-events: none; }
+@media (orientation: portrait) {
+  .interior--movil .sala__flecha { top: auto !important; bottom: max(12px, env(safe-area-inset-bottom)); }
+  .interior--movil .sala__cerrar { min-height: 40px; }
+  .interior--movil .tele__titulo { font-size: max(5.2cqmin, 15px); }
+  .interior--movil .tele__logo { width: 13cqmin; height: 13cqmin; }
+  .interior--movil .tele__funciones li { font-size: max(2.8cqmin, 9px); }
+  .interior--movil .tele__ampliar { font-size: 3cqmin; }
+  .interior--movil .tele__pie { bottom: 10cqmin; }
+  .interior--movil .tele__foco-pie { font-size: 10px; bottom: 2cqmin; }
+}

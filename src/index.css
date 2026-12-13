@@ -1,0 +1,51 @@
+/* =========================================================
+   Sistema tipográfico del portafolio (medido sobre la referencia)
+   Títulos:   Anybody 125% · 900 · letras casi pegadas
+   Etiquetas: Anybody 125% · 600 · 20% del alto del título
+   ========================================================= */
+:root {
+  --font: "Anybody", "Arial Black", system-ui, sans-serif;
+  --bg: #0b0b0b;
+  --ink: #ffffff;
+  --muted: rgba(255, 255, 255, 0.62);
+  --acento: #ffcf3f; /* amarillo cálido: resalta sobre la cancha verde y el fondo oscuro */
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  /* evita el "pull to refresh" y el rebote mientras se controla el video */
+  overscroll-behavior-y: none;
+  /* reserva el espacio de la barra: al bloquearla durante la intro nada se mueve */
+  scrollbar-gutter: stable;
+}
+/* Durante la intro del título no se puede hacer scroll (tampoco con la barra) */
+html.intro-bloqueo { overflow: hidden; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-stretch: 125%;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+
+.t-display {
+  font-family: var(--font);
+  font-stretch: 125%;
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+
+.t-label {
+  font-family: var(--font);
+  font-stretch: 125%;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}

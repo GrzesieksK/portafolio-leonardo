@@ -1,0 +1,179 @@
+/* =========================================================
+   Parte 3 — División "Clientes" + fondo de césped negro
+   ========================================================= */
+
+/* Fondo de césped negro (una sola pieza para la división y lo que sigue),
+   con un velo suave para que lo que se ponga encima se lea bien. */
+.zona-clientes {
+  background-color: #060806;
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)),
+    url('/texturas/cesped-negro.webp');
+  background-size: auto, 900px auto;   /* hojas a escala real, más finas */
+  background-repeat: no-repeat, repeat;
+  background-position: center top;
+}
+
+/* ---------- división ---------- */
+.dc {
+  --banda: clamp(130px, 18vw, 270px);
+  --tira: clamp(40px, 5vw, 74px);
+  --pelota: calc(var(--banda) * 0.7);
+  position: relative;
+  z-index: 2;                 /* la pelota puede pasar por encima de la portada */
+  padding-bottom: calc(var(--tira) * 0.7);
+  overflow-x: clip;           /* la cinta y la pelota salen por los costados sin barra de scroll */
+  overflow-y: visible;
+  color: #fff;
+}
+
+/* Tiras de papel rasgado (con la cuadrícula del papel), un poco giradas */
+.dc__tira {
+  position: relative;
+  z-index: 2;
+  height: var(--tira);
+  margin-inline: -3vw;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
+}
+.dc__tira--arriba {
+  margin-top: calc(var(--tira) * -0.5);   /* tapa la unión con la sección de arriba */
+  margin-bottom: calc(var(--tira) * -0.42);
+  transform: rotate(-1.1deg);
+}
+.dc__tira--abajo {
+  margin-top: calc(var(--tira) * -0.42);
+  transform: rotate(0.8deg);
+}
+/* Tiras de césped blanco: el borde rasgado se lee como matas de pasto */
+.dc__papel {
+  height: 100%;
+  background-color: #e9e9e6;
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.15), rgba(0, 0, 0, 0.14)),
+    url('/texturas/cesped-blanco.webp');
+  background-size: 100% 100%, 760px auto;
+  background-repeat: no-repeat, repeat;
+  background-position: 0 0, 0 40%;
+}
+.dc__tira--abajo .dc__papel { background-position: 0 0, 310px 70%; }
+
+/* Banda negra con la cinta que gira sin fin */
+.dc__banda {
+  position: relative;
+  z-index: 1;
+  height: var(--banda);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 60% 120% at 50% 50%, rgba(255, 255, 255, 0.05), transparent 70%),
+    #0a0a0a;
+}
+.dc__cinta {
+  display: flex;
+  width: max-content;
+  animation: dc-cinta 40s linear infinite; /* lento a propósito */
+  will-change: transform;
+}
+.dc__bloque { display: flex; flex: none; }
+.dc__item {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--banda) * 0.2);
+  padding-right: calc(var(--banda) * 0.2);
+}
+.dc__palabra {
+  font-family: var(--font);
+  font-stretch: 125%;
+  font-weight: 900;
+  text-transform: uppercase;
+  font-size: calc(var(--banda) * 0.56);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: #f1efe9;
+  white-space: nowrap;
+}
+/* una sí y una no en contorno: ritmo propio, sin saturar */
+.dc__item:nth-child(even) .dc__palabra {
+  color: transparent;
+  -webkit-text-stroke: max(1.5px, calc(var(--banda) * 0.012)) rgba(241, 239, 233, 0.85);
+}
+.dc__estrella {
+  flex: none;
+  width: calc(var(--banda) * 0.24);
+  height: calc(var(--banda) * 0.24);
+  fill: var(--acento);
+  animation: dc-estrella 9s linear infinite;
+}
+@keyframes dc-cinta { to { transform: translateX(-50%); } }
+@keyframes dc-estrella { to { transform: rotate(360deg); } }
+
+/* ---------- pelota: rebota de lado a lado por encima de la división ---------- */
+.dc__pelota {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.dc__pelota-x {
+  position: absolute;
+  left: 0;
+  /* apoya sobre la tira de abajo */
+  bottom: calc(var(--tira) * 0.7 + var(--tira) * 0.38);
+  width: var(--pelota);
+  height: var(--pelota);
+  animation: dc-x 11s linear infinite alternate; /* va… y vuelve */
+}
+.dc__pelota-y {
+  width: 100%;
+  height: 100%;
+  animation: dc-y 1.3s infinite;
+}
+.dc__pelota-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  animation: dc-giro 11s linear infinite alternate; /* gira hacia donde rueda */
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+}
+.dc__sombra {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: -5%;
+  height: 12%;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  filter: blur(5px);
+  animation: dc-sombra 1.3s infinite;
+}
+@keyframes dc-x {
+  from { transform: translateX(calc(var(--pelota) * -1.3)); }
+  to { transform: translateX(calc(100vw + var(--pelota) * 0.3)); }
+}
+@keyframes dc-y {
+  0%, 100% { transform: translateY(0); animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1); }
+  50% { transform: translateY(calc(var(--banda) * -1.05)); animation-timing-function: cubic-bezier(0.64, 0, 0.78, 0); }
+}
+@keyframes dc-giro { to { transform: rotate(1260deg); } }
+@keyframes dc-sombra {
+  0%, 100% { transform: scale(1); opacity: 1; animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1); }
+  50% { transform: scale(0.45); opacity: 0.3; animation-timing-function: cubic-bezier(0.64, 0, 0.78, 0); }
+}
+
+/* ---------- celular ---------- */
+@media (max-aspect-ratio: 4/5), (max-width: 860px) {
+  .dc {
+    --banda: clamp(92px, 28vw, 150px);
+    --tira: clamp(26px, 7vw, 40px);
+  }
+  .zona-clientes { background-size: auto, 480px auto; }
+  .dc__papel { background-size: 100% 100%, 420px auto; }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dc__cinta, .dc__estrella, .dc__pelota-x, .dc__pelota-y, .dc__pelota-img, .dc__sombra { animation: none; }
+  .dc__pelota-x { left: 50%; translate: -50% 0; }
+}

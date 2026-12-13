@@ -1,0 +1,313 @@
+/* =========================================================
+   Parte 2 — Presentación (sobre la cancha final del video)
+   Tipografía del portafolio: títulos Anybody 125% / 900 casi pegados,
+   etiquetas Anybody 125% / 600, texto Anybody 105% / 400.
+   ========================================================= */
+/* La sección empieza --pres-fijo antes del final del video: durante ese tramo
+   su contenido queda fijo en pantalla (sticky) y aparece con un fundido, junto
+   con la cancha. Al terminar el video ya está en su lugar; luego se desplaza normal. */
+.pres {
+  --pres-fijo: 0px;   /* aparece por tiempo al llegar a la cancha (Hero.jsx), ya en su lugar */
+  position: relative;
+  z-index: 1; /* por encima de la pantalla fija del video */
+  margin-top: calc(-100vh - var(--pres-fijo));
+  margin-top: calc(-100svh - var(--pres-fijo));
+  opacity: 0;          /* la portada la hace aparecer según el avance */
+  pointer-events: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  color: #fff;
+}
+.pres.pres--visible { pointer-events: auto; }
+/* espacio real (no padding: sticky no puede usar el padding) para que el contenido
+   quede fijo durante --pres-fijo */
+.pres::after {
+  content: '';
+  display: block;
+  height: var(--pres-fijo);
+}.pres__fija {
+  position: sticky;
+  top: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding: clamp(32px, 7vh, 80px) clamp(20px, 4vw, 64px);
+}
+/* El fondo oscuro sobre la cancha está en la capa fija del video (Hero.css: .hero__velo) */
+
+/* la presentación y la ficha (Ficha.jsx) comparten el lugar: en celular se apilan en la misma
+   celda; en escritorio la ficha va encima, del tamaño de la pantalla */
+.pres__escena {
+  width: 100%;
+  display: grid;
+}
+.pres__escena > .pres__grid { grid-area: 1 / 1; }
+
+.pres__grid {
+  position: relative;
+  /* sube suavemente mientras aparece (la portada actualiza --pres-subida) */
+  transform: translate3d(0, var(--pres-subida, 0px), 0);
+  will-change: transform;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.15fr) minmax(0, 0.95fr);
+  gap: clamp(24px, 4vw, 72px);
+  align-items: center;
+}
+
+/* columna de la carta de jugador (Carta.jsx) */
+.pres__persona {
+  align-self: stretch;
+  min-height: 62vh;
+  min-height: 62svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* con la ficha abierta, la presentación se aparta (la carta se vuelve la ficha) */
+.pres__col {
+  transition: opacity 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), translate 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.pres__escena--abriendo .pres__col,
+.pres__escena--abierta .pres__col {
+  opacity: 0;
+  translate: 0 12px;
+  transition-duration: 0.3s;
+}
+/* la carta: se va al instante (la ficha toma su lugar, idéntica) y vuelve al final del cierre */
+.pres__escena--abriendo .carta-zona,
+.pres__escena--abierta .carta-zona {
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: 0.12s;
+}
+.pres__escena--cerrando .carta-zona { pointer-events: none; transition: opacity 0.22s ease 0.46s; }
+.pres__escena:not(.pres__escena--cerrada) .carta__flota { animation-play-state: paused; }
+
+/* ---------- textos ---------- */
+.pres__indice {
+  font-size: 11px;
+  color: var(--acento);
+  letter-spacing: 0.04em;
+}
+.pres__hola {
+  font-family: var(--font);
+  font-stretch: 125%;
+  font-weight: 900;
+  text-transform: uppercase;
+  font-size: clamp(56px, min(7.4vw, 15vh), 140px);
+  line-height: 0.82;
+  letter-spacing: -0.04em;
+  margin: 10px 0 clamp(16px, 2.6vh, 26px);
+}
+.pres__titulo {
+  font-family: var(--font);
+  font-stretch: 125%;
+  font-weight: 900;
+  text-transform: uppercase;
+  font-size: clamp(24px, min(2.5vw, 5vh), 42px);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+}
+.pres__saludo {
+  font-stretch: 110%;
+  font-weight: 700;
+  font-size: clamp(15px, 1.15vw, 18px);
+  margin-bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+.pres__lugar {
+  font-stretch: 125%;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  padding: 4px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.85);
+}
+.pres__bio {
+  font-stretch: 100%;   /* menos expandida: se lee mejor en párrafos */
+  font-weight: 450;
+  font-size: clamp(14px, 1.08vw, 17.5px);
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  max-width: 56ch;
+  margin-bottom: 12px;
+}
+
+/* palabras clave del texto: color de acento, sin saturar */
+.pres__resalte {
+  color: var(--acento);
+  font-weight: 600;
+}
+
+.pres__col--texto .pres__bloque { margin-top: clamp(20px, 4.5vh, 44px); }
+.pres__col--texto .pres__titulo { margin-bottom: 12px; }
+
+.edu__titulo {
+  font-stretch: 110%;
+  font-weight: 700;
+  font-size: clamp(14px, 1.08vw, 17px);
+}
+.edu__lugar {
+  font-stretch: 105%;
+  font-size: clamp(13px, 0.98vw, 15.5px);
+  font-weight: 450;
+  color: rgba(255, 255, 255, 0.9);
+  margin-top: 3px;
+}
+.edu__detalle {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.76);
+  margin-top: 8px;
+}
+
+/* ---------- herramientas ---------- */
+.herrs {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px 12px;
+  max-width: 360px;
+  margin: 14px 0 clamp(22px, 5vh, 46px);
+}
+.herr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.herr__tile {
+  width: clamp(44px, min(3.6vw, 7.5vh), 60px);
+  aspect-ratio: 1;
+  border-radius: 30%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: background 0.25s, border-color 0.25s, transform 0.25s;
+}
+.herr:hover .herr__tile {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.4);
+  transform: translateY(-2px);
+}
+.herr__icono { width: 46%; fill: #fff; }
+/* logos en PNG blanco (Canva, CapCut, ChatGPT): mismo tamaño visual que los SVG */
+.herr__icono--img { width: 50%; height: auto; display: block; user-select: none; }
+.herr__nombre {
+  font-stretch: 125%;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 8.5px;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.84);
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* ---------- experiencia: línea de tiempo ---------- */
+.exp {
+  list-style: none;
+  position: relative;
+  margin-top: 16px;
+  padding-left: 24px;
+}
+.exp::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 7px;
+  bottom: 10px;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.42);
+}
+.exp__item {
+  position: relative;
+  padding-bottom: clamp(12px, 2.2vh, 20px);
+}
+.exp__item:last-child { padding-bottom: 0; }
+.exp__item::before {
+  content: '';
+  position: absolute;
+  left: -24px;
+  top: 3px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.5px solid #fff;
+  background: #0a0e0b;
+}
+.exp__item:first-child::before { background: var(--acento); border-color: var(--acento); } /* trabajo actual */
+.exp__anios {
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: clamp(13.5px, 1.05vw, 16px);
+  letter-spacing: -0.01em;
+}
+.exp__cargo {
+  font-stretch: 105%;
+  font-weight: 600;
+  font-size: clamp(12.5px, 0.95vw, 14.5px);
+  color: rgba(255, 255, 255, 0.97);
+  margin-top: 3px;
+}
+.exp__empresa {
+  font-stretch: 105%;
+  font-size: clamp(12px, 0.9vw, 14px);
+  font-weight: 450;
+  color: rgba(255, 255, 255, 0.8);
+  margin-top: 1px;
+}
+
+/* ---------- aparición al entrar ---------- */
+.pres [data-revelar] {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-delay: calc(var(--i, 0) * 45ms);
+}
+.pres--visible [data-revelar] {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pres [data-revelar] { transition: none; opacity: 1; transform: none; }
+}
+
+/* ---------- celular y pantallas angostas: se apila ---------- */
+@media (max-aspect-ratio: 4/5), (max-width: 860px) {
+  .pres__fija {
+    align-items: flex-start;
+    padding: 24px 20px 64px;
+  }
+  .pres__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+  .pres__persona { min-height: 50vh; min-height: 50svh; }
+  .pres__hola { font-size: clamp(56px, 19vw, 96px); }
+  .pres__titulo { font-size: clamp(26px, 8vw, 36px); }
+  .pres__bio { font-size: 15px; }
+  .herrs {
+    max-width: 360px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px 10px;
+  }
+  .herr__tile { width: min(58px, 15vw); }
+  .herr__nombre { font-size: 8.5px; }
+}

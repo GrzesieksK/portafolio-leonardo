@@ -1,0 +1,82 @@
+/* Entrada a un palco (PalcoInterior.jsx): el video va encima de todo, justo sobre el fondo del
+   estadio y con su mismo recorte (posición y tamaño los pone PalcoInterior.jsx). */
+.interior {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  pointer-events: none;
+}
+.interior--listo { pointer-events: auto; }
+.interior__marco {
+  position: absolute;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 90ms ease-out;
+}
+/* el último fotograma del estadio, con la cámara del video (matrix3d en PalcoInterior.jsx) */
+.interior__estadio {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  max-width: none;
+  transform-origin: 0 0;
+  backface-visibility: hidden;
+  user-select: none;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+/* la misma foto pintada en WebGL (fotoGL.js): ocupa el marco entero, sin transformar */
+.interior__estadio--gl {
+  transform: none;
+  will-change: opacity;
+}
+.interior__medio {
+  position: absolute;
+  display: block;
+  max-width: none;
+  object-fit: fill;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* volver al estadio: aparece al terminar de entrar */
+.interior__volver {
+  position: absolute;
+  top: clamp(16px, 3.2svh, 32px);
+  left: clamp(16px, 2.4vw, 36px);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px 9px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(8, 10, 9, 0.72);
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85), 0 6px 22px rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.2s ease;
+}
+.interior--listo .interior__volver {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.interior__volver:hover { background: rgba(8, 10, 9, 0.92); }
+.interior__volver:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+/* al entrar: fuera las líneas, escudos y el título */
+.zoom__fondo--entrando .zoom__palcos,
+.zoom__fondo--entrando .palcos__escena,
+.zoom__fondo--entrando .palcos__aviso {
+  opacity: 0 !important;
+  transition: opacity 0.09s ease !important;
+  pointer-events: none !important;
+}

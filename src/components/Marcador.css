@@ -1,0 +1,442 @@
+/* =========================================================
+   Pantalla de contacto (PantallaContacto.jsx): la pantalla gigante del final del paneo
+   (Marcador.jsx) y la tele de los palcos disponibles (PalcoTele.jsx, .marcador--tele).
+   Pantalla LED de estadio: puntos de luz, franja roja del estadio con el cargo, nombre en LED
+   blanco, teléfono en una casilla de marcador (amarillo de acento), el correo y los botones
+   "Contáctame" (amarillo) y "Ver CV" (rojo). En los palcos, a la izquierda, la invitación
+   "Palco disponible · Tu marca puede aparecer aquí".
+   ========================================================= */
+.marcador {
+  position: fixed;
+  inset: 0;
+  z-index: 0;              /* sobre el fondo del video (mismo nivel, va después) */
+  pointer-events: none;
+  visibility: hidden;      /* se ve con la pantalla en cuadro (.marcador--ve) y ya encendida */
+}
+.marcador--on.marcador--ve { visibility: visible; }
+/* sigue a la pantalla cuando la cámara se mueve (matrix3d desde Marcador.jsx) */
+.marcador__panel { transform-origin: 0 0; }
+/* celular: la pantalla entera detrás del panel (que solo cubre lo visible): la franja roja con su
+   línea amarilla sigue a lo ancho y el resto son LEDs; al mover la cámara entra en cuadro encendida */
+.marcador__fondo {
+  --barra: 16%;
+  --linea: 0.7%;
+  position: absolute;
+  transform-origin: 0 0;
+  background:
+    radial-gradient(circle, transparent 0 42%, rgba(2, 3, 3, 0.42) 72%) 0 0 / var(--led) var(--led),
+    linear-gradient(to bottom, #a52f3b 0 var(--barra), #ffcf3f 0 calc(var(--barra) + var(--linea)), transparent 0),
+    radial-gradient(circle, rgba(255, 255, 255, 0.05) 0 26%, transparent 32%) 0 0 / var(--led) var(--led),
+    #060908;
+}
+.marcador--on .marcador__fondo { animation: marcador-enciende 0.32s linear both; }
+/* con el panel recortado (celular), sin bordes oscuros en los cortes: empalma con el fondo */
+.marcador__panel[data-corte='si'] .marcador__leds { box-shadow: none; }
+.marcador__panel[data-corte='si'] .marcador__barra {
+  background: linear-gradient(90deg, #a52f3b, var(--rojo) 28%, var(--rojo) 72%, #a52f3b);
+}
+/* "Sube para volver" (GuiaScroll): solo con la cámara quieta al final, ya encendida la pantalla */
+.marcador--on.marcador--fin .guia--arriba {
+  opacity: 1;
+  translate: -50% 0;
+  transition-delay: 1.3s;
+}
+/* en la tele del palco: llena el vidrio (se ve siempre; .marcador--on solo anima el encendido) */
+.marcador.marcador--tele { position: absolute; z-index: auto; visibility: visible; }
+.marcador--tele .marcador__panel { inset: 0; }
+
+.marcador__panel {
+  position: absolute;
+  container: marcador / size;   /* las medidas de adentro (cqh/cqw) siguen al tamaño de la pantalla */
+  overflow: hidden;
+  color: #fff;
+  --amarillo: var(--acento, #ffcf3f);
+  --rojo: #c23a46;            /* el rojo de las butacas (el mismo de los palcos libres) */
+}
+/* (capas hijas: las unidades cq no valen en el propio contenedor) */
+.marcador__leds,
+.marcador__mascara,
+.marcador__reflejo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --led: max(3px, 1.05cqh);   /* paso de los puntos LED */
+}
+/* LEDs apagados sobre negro */
+.marcador__leds {
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.05) 0 26%, transparent 32%) 0 0 / var(--led) var(--led),
+    radial-gradient(120% 90% at 50% 40%, #0b100e, #040605 70%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 0 6cqh rgba(0, 0, 0, 0.85);
+}
+/* máscara LED: todo lo encendido se ve hecho de puntos (suave: se nota sin que cueste leer) */
+.marcador__mascara {
+  z-index: 3;
+  background: radial-gradient(circle, transparent 0 42%, rgba(2, 3, 3, 0.42) 72%) 0 0 / var(--led) var(--led);
+}
+/* reflejo que cruza la pantalla de vez en cuando */
+.marcador__reflejo {
+  inset: -10% 0;
+  z-index: 4;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.07) 48%, rgba(255, 255, 255, 0.02) 54%, transparent 62%);
+  transform: translateX(-110%);
+}
+
+.marcador__contenido {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- franja de arriba: el cargo (como el encabezado del partido) ---------- */
+.marcador__barra {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 14cqh;
+  padding: 1.5cqh 9cqw;
+  background: linear-gradient(90deg, #5e1420, var(--rojo) 22%, var(--rojo) 78%, #5e1420);
+  box-shadow: 0 0.7cqh 0 var(--amarillo);   /* línea amarilla bajo la franja */
+  font-size: min(6.2cqh, 2.6cqw);
+  letter-spacing: 0.1em;
+  text-align: center;
+  text-shadow: 0 0 0.3em rgba(255, 255, 255, 0.45);
+}
+.marcador__vivo {
+  position: absolute;
+  left: 3.2cqw;
+  top: 50%;
+  width: 2.6cqh;
+  height: 2.6cqh;
+  margin-top: -1.3cqh;
+  border-radius: 50%;
+  background: var(--amarillo);
+  box-shadow: 0 0 1.4cqh var(--amarillo);
+}
+
+/* ---------- debajo de la franja ----------
+   Pantalla gigante: dos partes con el mismo aire arriba, en medio y abajo (los datos y los botones).
+   Palco: la invitación | línea | los datos, y los botones abajo a lo ancho. */
+.marcador__cuerpo {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-areas: "ficha" "botones";
+  align-content: space-evenly;
+  justify-items: center;
+  padding: 1cqh 4cqw 0.5cqh;
+}
+.marcador__ficha { grid-area: ficha; display: flex; flex-direction: column; align-items: center; gap: 4.2cqh; }
+/* nombre y teléfono del mismo ancho: la casilla se estira a lo que mide el nombre */
+.marcador__bloque { display: grid; justify-items: stretch; row-gap: 3.2cqh; width: max-content; max-width: 100%; }
+
+/* ---------- nombre ---------- */
+.marcador__nombre {
+  display: flex;
+  justify-content: center;
+  gap: 0.32em;
+  margin: 0;
+  white-space: nowrap;
+  font-size: min(15cqh, 5.6cqw);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  text-shadow: 0 0 0.1em rgba(255, 255, 255, 0.6), 0 0 0.45em rgba(255, 255, 255, 0.2);
+}
+.marcador__palabra { display: flex; }
+
+/* ---------- teléfono: UNA casilla de marcador, los grupos separados por un espacio ---------- */
+.marcador__fono {
+  --alto: 1.15em;                 /* alto de cada cifra (y de cada paso del contador) */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.34em;
+  padding: 0.2em 0.5em;
+  border-radius: 0.14em;
+  font-size: min(13cqh, 5cqw);
+  line-height: var(--alto);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--amarillo);
+  text-decoration: none;
+  text-shadow: 0 0 0.1em rgba(255, 207, 63, 0.6);
+  /* corte al medio, como las casillas de los marcadores */
+  background: linear-gradient(180deg, #111813 0 49.5%, #080b0a 50.5%);
+  box-shadow: inset 0 0 0 0.035em rgba(255, 207, 63, 0.4), 0 0 0 0.03em #000, 0 0 0.6em rgba(255, 207, 63, 0.12);
+  pointer-events: auto;
+  transition: filter 0.2s ease;
+}
+.marcador__fono:hover { filter: brightness(1.25) drop-shadow(0 0 0.35em rgba(255, 207, 63, 0.55)); }
+.marcador__grupo { display: flex; gap: 0.04em; }
+/* cada cifra mide lo que su letra (la fija, invisible): el contador encima nunca se corta a los lados */
+.marcador__cifra { position: relative; display: block; overflow-x: visible; overflow-y: clip; }
+.marcador__fija { display: block; height: var(--alto); visibility: hidden; }
+.marcador__tira {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  transform: translateY(calc(var(--d) * -1 * var(--alto) - 10 * var(--alto)));
+}
+.marcador__tira > span { display: block; height: var(--alto); }
+/* el "+" de la fuente es chico: se dibuja con dos barras, del grosor de las cifras */
+.marcador__signo { position: relative; display: block; width: 0.56em; height: var(--alto); }
+.marcador__signo::before,
+.marcador__signo::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.46em;
+  height: 0.14em;
+  margin: -0.07em 0 0 -0.23em;
+  background: var(--amarillo);
+  box-shadow: 0 0 0.1em rgba(255, 207, 63, 0.6);
+}
+.marcador__signo::after { transform: rotate(90deg); }
+
+/* ---------- correo (solo texto: se puede seleccionar y copiar) ---------- */
+.marcador__correo {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  margin: 0;
+  font-size: min(6cqh, 2.5cqw);
+  letter-spacing: 0.06em;
+  text-shadow: 0 0 0.3em rgba(255, 255, 255, 0.45);
+  pointer-events: auto;
+  user-select: text;
+}
+.marcador__correo svg {
+  flex: none;
+  width: 1.4em;
+  height: 1.4em;
+  fill: none;
+  stroke: var(--amarillo);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 0.2em rgba(255, 207, 63, 0.6));
+}
+
+/* ---------- botones: Contáctame (amarillo, el principal) y Ver CV (rojo del estadio) ---------- */
+.marcador__botones {
+  grid-area: botones;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2cqh 2.2cqw;
+  font-size: min(5cqh, 2cqw);
+}
+.marcador__boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: 0.85em 1.8em 0.8em;
+  border-radius: 99em;
+  background: var(--amarillo);
+  color: #0b0b0b;
+  font-size: 1em;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  text-decoration: none;
+  box-shadow: 0 0 0 0 rgba(255, 207, 63, 0.55), 0 0 1.4em rgba(255, 207, 63, 0.35);
+  pointer-events: auto;
+  transition: translate 0.2s ease, background 0.2s ease;
+}
+.marcador__boton svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.marcador__boton > span { transition: transform 0.2s ease; }
+/* (translate y no transform: la animación de entrada se queda con transform) */
+.marcador__boton:hover { background: #ffe07a; translate: 0 -0.12em; }
+.marcador__boton:hover > span { transform: translateX(0.25em); }
+.marcador__boton:focus-visible { outline: 2px solid #fff; outline-offset: 0.25em; }
+.marcador__boton--cv {
+  background: var(--rojo);
+  color: #fff;
+  box-shadow: inset 0 0 0 0.09em rgba(255, 255, 255, 0.28), 0 0 1.4em rgba(194, 58, 70, 0.45);
+}
+.marcador__boton--cv:hover { background: #d84a57; }
+
+/* ---------- palco disponible: la invitación ---------- */
+.marcador__oferta {
+  grid-area: oferta;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3cqh;
+  text-align: center;
+}
+.marcador__hueco {   /* el lugar del logo, vacío */
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 19cqh;
+  height: 19cqh;
+  border: 0.45cqh dashed rgba(255, 255, 255, 0.45);
+  border-radius: 2.6cqh;
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.6);
+  font-size: min(3cqh, 1.2cqw);
+  letter-spacing: 0.14em;
+}
+.marcador__invita { display: flex; flex-direction: column; align-items: center; gap: 1.8cqh; }
+.marcador__sobre {
+  font-size: min(3.6cqh, 1.45cqw);
+  letter-spacing: 0.22em;
+  color: #ff8a95;
+}
+.marcador__titulo {
+  margin: 0;
+  font-size: min(7.8cqh, 3cqw);   /* en dos líneas: "Tu marca puede / aparecer aquí" */
+  line-height: 0.98;
+  text-wrap: balance;
+  text-shadow: 0 0 0.1em rgba(255, 255, 255, 0.5);
+}
+.marcador__titulo span { color: var(--amarillo); text-shadow: 0 0 0.1em rgba(255, 207, 63, 0.6); }
+.marcador__linea {
+  grid-area: linea;
+  display: none;
+  background: linear-gradient(180deg, transparent, rgba(255, 207, 63, 0.55), transparent);
+}
+
+/* la tele del palco: dos columnas (invitación | datos) y los botones abajo, a lo ancho */
+.marcador__panel--palco .marcador__cuerpo {
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-rows: 1fr auto;
+  grid-template-areas: "oferta linea ficha" "botones botones botones";
+  align-content: stretch;
+  align-items: center;
+  column-gap: 5cqw;
+  row-gap: 5cqh;
+  padding: 6cqh 5cqw 7cqh;
+}
+.marcador__panel--palco .marcador__linea { display: block; align-self: stretch; width: max(1px, 0.2cqw); margin: 2cqh 0; }
+.marcador__panel--palco .marcador__ficha { gap: 3.6cqh; }
+.marcador__panel--palco .marcador__nombre { flex-direction: column; align-items: center; gap: 0.08em; font-size: min(11cqh, 4.6cqw); }
+.marcador__panel--palco .marcador__bloque { row-gap: 2.6cqh; }
+.marcador__panel--palco .marcador__fono { font-size: min(7.6cqh, 3.1cqw); }
+.marcador__panel--palco .marcador__correo { font-size: min(4.2cqh, 1.7cqw); letter-spacing: 0.04em; }
+.marcador__panel--palco .marcador__botones { font-size: min(4.6cqh, 1.9cqw); }
+
+/* línea de barrido del encendido */
+.marcador__scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 2;
+  height: 2.2cqh;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.85) 50%, transparent);
+  box-shadow: 0 0 4cqh rgba(255, 255, 255, 0.5);
+}
+
+/* ---------- pantalla vertical (celular): el nombre en dos líneas ----------
+   (la pantalla gigante es más ancha que el celular y queda cortada a los lados: todo va con
+   margen, nada pegado al borde) */
+@container marcador (aspect-ratio < 1.6) {
+  .marcador__cuerpo { padding-inline: 5cqw; }
+  .marcador__ficha { gap: 3.4cqh; }
+  .marcador__bloque { row-gap: 2.6cqh; }
+  .marcador__barra { padding: 1.8cqh 12cqw; font-size: min(5cqh, 3.7cqw); letter-spacing: 0.05em; line-height: 1.2; text-wrap: balance; }
+  .marcador__vivo { left: 6cqw; }
+  .marcador__nombre { flex-direction: column; align-items: center; gap: 0.08em; font-size: min(12cqh, 10cqw); }
+  .marcador__fono { font-size: min(9.5cqh, 7cqw); }
+  .marcador__correo { font-size: min(4.6cqh, 3.6cqw); letter-spacing: 0.01em; }
+  .marcador__botones { font-size: min(4.4cqh, 3.4cqw); }
+  .marcador__boton { padding: 0.8em 1.35em 0.75em; }
+}
+/* la tele del palco en vertical: todo en una columna (invitación en fila: logo + texto) */
+@container marcador (aspect-ratio < 1.3) {
+  .marcador__panel--palco .marcador__cuerpo {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto auto;
+    grid-template-areas: "oferta" "linea" "ficha" "botones";
+    align-content: space-evenly;
+    row-gap: 0;
+    padding: 2cqh 6cqw 3cqh;
+  }
+  .marcador__panel--palco .marcador__oferta { flex-direction: row; gap: 4cqw; text-align: left; }
+  .marcador__panel--palco .marcador__invita { align-items: flex-start; gap: 1.2cqh; }
+  .marcador__panel--palco .marcador__hueco { width: 17cqw; height: 17cqw; border-radius: 2.2cqw; border-width: max(1px, 0.4cqw); font-size: min(2.2cqh, 2.6cqw); }
+  .marcador__panel--palco .marcador__sobre { font-size: min(2.6cqh, 3cqw); }
+  .marcador__panel--palco .marcador__titulo { font-size: min(4.6cqh, 5.5cqw); }
+  .marcador__panel--palco .marcador__linea { width: 70%; height: max(1px, 0.3cqh); margin: 0; align-self: center; background: linear-gradient(90deg, transparent, rgba(255, 207, 63, 0.55), transparent); }
+  .marcador__panel--palco .marcador__nombre { font-size: min(7.4cqh, 9cqw); }
+  .marcador__panel--palco .marcador__fono { font-size: min(5.6cqh, 6.6cqw); }
+  .marcador__panel--palco .marcador__correo { font-size: min(2.8cqh, 3.4cqw); }
+  .marcador__panel--palco .marcador__botones { font-size: min(2.8cqh, 3.3cqw); }
+}
+
+/* ---------- encendido (la 1.ª vez que la cámara llega, o al entrar al palco) ----------
+   rápido (pedido del usuario): todo listo en ~1,2 s */
+.marcador--on .marcador__panel { animation: marcador-enciende 0.32s linear both; }
+.marcador--on .marcador__reflejo { animation: marcador-brillo 7s ease-in-out 1.4s infinite; }
+.marcador--on .marcador__scan { animation: marcador-scan 0.4s cubic-bezier(0.3, 0.7, 0.3, 1) 0.1s both; }
+.marcador--on .marcador__contenido { animation: marcador-barrido 0.4s cubic-bezier(0.3, 0.7, 0.3, 1) 0.1s both; }
+.marcador--on .marcador__vivo { animation: marcador-vivo 1.6s ease-in-out 0.6s infinite; }
+.marcador--on .marcador__oferta { animation: marcador-aparece 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s both; }
+.marcador--on .marcador__letra { animation: marcador-led 0.01s steps(1) both; animation-delay: calc(0.22s + var(--i) * 22ms); }
+.marcador--on .marcador__tira { animation: marcador-gira 0.7s cubic-bezier(0.15, 0.75, 0.25, 1) both; animation-delay: calc(0.38s + var(--k) * 35ms); }
+.marcador--on .marcador__signo { animation: marcador-led 0.01s steps(1) 0.38s both; }
+.marcador--on .marcador__texto { animation: marcador-teclea 0.4s steps(25) 0.6s both; }
+.marcador--on .marcador__correo svg { animation: marcador-led 0.01s steps(1) 0.58s both; }
+/* los botones entran al final; Contáctame queda latiendo (un anillo de luz que sale y se apaga) */
+.marcador--on .marcador__boton { animation: marcador-aparece 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) 0.85s both; }
+.marcador--on .marcador__boton--cv { animation-delay: 0.95s; }
+.marcador--on .marcador__boton--contacto {
+  animation: marcador-aparece 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) 0.85s both, marcador-latido 2.4s ease-out 1.3s infinite;
+}
+
+@keyframes marcador-enciende {
+  0% { opacity: 0; }
+  8% { opacity: 0.9; }
+  14% { opacity: 0.12; }
+  24% { opacity: 1; }
+  32% { opacity: 0.45; }
+  42%, 100% { opacity: 1; }
+}
+@keyframes marcador-scan {
+  0% { top: 0; opacity: 1; }
+  85% { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+@keyframes marcador-barrido {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes marcador-led { from { opacity: 0.07; } to { opacity: 1; } }
+@keyframes marcador-aparece {
+  from { opacity: 0; transform: translateY(0.6em); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes marcador-latido {
+  0% { box-shadow: 0 0 0 0 rgba(255, 207, 63, 0.55), 0 0 1.4em rgba(255, 207, 63, 0.35); }
+  70%, 100% { box-shadow: 0 0 0 0.9em rgba(255, 207, 63, 0), 0 0 1.4em rgba(255, 207, 63, 0.35); }
+}
+@keyframes marcador-gira {
+  from { transform: translateY(0); }
+  to { transform: translateY(calc(var(--d) * -1 * var(--alto) - 10 * var(--alto))); }
+}
+@keyframes marcador-teclea {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes marcador-vivo {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+@keyframes marcador-brillo {
+  0% { transform: translateX(-110%); }
+  22%, 100% { transform: translateX(110%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marcador *, .marcador *::before, .marcador *::after { animation: none !important; }
+}

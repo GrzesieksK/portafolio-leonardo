@@ -1,0 +1,61 @@
+.titulo {
+  width: 100%;
+  margin: 0;
+  line-height: 0;
+  /* el título resalta sobre el estadio */
+  filter: drop-shadow(0 0.4vw 1.6vw rgba(0, 0, 0, 0.55));
+}
+.titulo svg { display: block; overflow: visible; }
+
+.titulo--cargando {
+  visibility: hidden;
+  font-size: 1px;
+}
+
+.titulo__letra {
+  font-family: var(--font);
+  font-stretch: 125%;
+  font-weight: 900;
+  fill: var(--ink);
+}
+.titulo__label {
+  font-family: var(--font);
+  font-stretch: 125%;
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+/* Cargo (izquierda) y año (derecha) en una sola línea, igual en todas las pantallas.
+   Tamaño proporcional al ancho del título (cqi = 1% del ancho del título):
+   ~1,9% del ancho en pantallas grandes; en celular sube lo necesario para leerse
+   (mín. 9,5px) sin pasar del 3,05%, que es lo máximo que entra en una línea. */
+.titulo { container-type: inline-size; }
+.titulo__fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1em;
+  white-space: nowrap;
+  font-size: min(max(9.5px, 1.9cqi), 3.05cqi);
+  line-height: 1;
+  margin-bottom: 1.6cqi;
+  padding-right: var(--anio-margen, 0);
+  color: var(--ink);
+}
+.titulo__fila .titulo__label {
+  display: inline-block;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* La animación de entrada la hace GSAP (src/intro/introRig.js) */
+.titulo .intro-cara,
+.titulo .intro-balon { will-change: transform; }
