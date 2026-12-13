@@ -236,23 +236,39 @@ export default function PalcoInterior({ palco, set, fondoRef, onCerrar, tribunaR
     }
     const cerrar = () => { if (!vivo) return; vivo = false; limpiar(); onCerrar() }
 
+    const entrarConFoto = async () => {
+      ver(foto, true)
+      await Promise.race([foto.listo.catch(() => {}), esperar(1200)])
+      if (!vivo || estado !== 'entrando') return
+      if (!reducido && estadio.naturalWidth && foto.naturalWidth) {
+        // Si falla el MP4, recorrer la misma trayectoria hasta fundirse con la sala.
+        pintar(0)
+        fundir(1, FUNDE)
+        const inicio = performance.now()
+        while (vivo && estado === 'entrando') {
+          const ahora = await new Promise(requestAnimationFrame)
+          if (!vivo || estado !== 'entrando') return
+          const avance = clamp((ahora - inicio) / 1250)
+          pintar(FUNDIDO[1] * suave(avance))
+          if (avance === 1) break
+        }
+      } else {
+        fundir(1, LENTO)
+        await esperar(LENTO)
+      }
+      if (!vivo || estado !== 'entrando') return
+      control.oculto = true
+      adentro()
+    }
+
     const entrar = async () => {
       fondo.classList.add('zoom__fondo--entrando')   // fuera líneas, escudos y título
       control.palco = palco; control.o = 0            // la gente queda quieta (y debajo, tapada)
       medir()
       const todo = Promise.all([ida.listo, estadio.listo]).then(() => true, () => false)
-      const hayVideo = !reducido && await Promise.race([todo, esperar(1400).then(() => false)])
+      const hayVideo = !reducido && await Promise.race([todo, esperar(4000).then(() => false)])
       if (!vivo || estado !== 'entrando') return
-      if (!hayVideo) {   // sin movimiento (o sin video): aparece la foto de adentro
-        ver(foto, true)
-        await Promise.race([foto.listo.catch(() => {}), esperar(1200)])
-        if (!vivo || estado !== 'entrando') return
-        fundir(1, LENTO)
-        await esperar(LENTO)
-        control.oculto = true
-        adentro()
-        return
-      }
+      if (!hayVideo) return entrarConFoto()
       if (ida.currentTime > 0) await alPrincipio(ida)   // ya se usó: vuelve al principio
       if (!vivo || estado !== 'entrando') return
       usarGL()
@@ -264,6 +280,12 @@ export default function PalcoInterior({ palco, set, fondoRef, onCerrar, tribunaR
       setTimeout(() => { if (vivo && estado === 'entrando') control.oculto = true }, FUNDE)
       seguir(ida, ENTRADA.entrar)
       await reproducir(ida)
+      if (!vivo || estado !== 'entrando') return
+      if (ida.currentTime < 0.05) {
+        turno++
+        ver(ida, false)
+        return entrarConFoto()
+      }
       adentro()
     }
 

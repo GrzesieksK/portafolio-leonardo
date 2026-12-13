@@ -3,6 +3,8 @@ import { useFrames, nearestFrame } from '../hooks/useFrames.js'
 import Palcos from './Palcos.jsx'
 import PalcosGente from './PalcosGente.jsx'
 import PalcoInterior from './PalcoInterior.jsx'
+import { precargarInterior } from './interiorCarga.js'
+import { SALA } from '../data/clientes.js'
 import PalcosMovil from './PalcosMovil.jsx'
 import Marcador from './Marcador.jsx'
 import GuiaScroll from './GuiaScroll.jsx'
@@ -79,6 +81,7 @@ export default function CanchaZoom({ sectionRef, rangeRef, recorridoRef }) {
   // el paneo se carga cuando el zoom ya va por la mitad (no compite con sus fotogramas)
   const [cercaPaneo, setCercaPaneo] = useState(false)
   const pedirPaneo = useRef(false)
+  const pedirSala = useRef(false)
   // v2: limpieza + enfoque adaptado a cada cuadro (el video pierde detalle a mitad del paneo)
   const paneo = useFrames({ dir: 'frames-paneo', count: PANEO, enabled: cercaPaneo, version: 2 })
   const framesPaneo = paneo.frames
@@ -214,6 +217,11 @@ export default function CanchaZoom({ sectionRef, rangeRef, recorridoRef }) {
       const d = meta - cuadro
       cuadro = Math.abs(d) < 0.01 ? meta : cuadro + Math.sign(d) * Math.min(Math.abs(d), clamp(Math.abs(d) * 6, 24, 60) * dt)
       const avance = cuadro / (PANEO - 1)
+      // Dar ventaja a la entrada antes de que empiece la descarga del paneo.
+      if (!pedirSala.current && progress > 0.02) {
+        pedirSala.current = true
+        precargarInterior(SALA)
+      }
       if (!pedirPaneo.current && progress >= EN_CLIENTES) { pedirPaneo.current = true; setCercaPaneo(true) }
       // los últimos 3 fotogramas (070–072) ya tienen el encuadre final (solo cambia la nitidez):
       // los palcos se activan desde ahí, mientras el scroll termina de llegar (y con el paneo quieto)
