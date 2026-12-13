@@ -7,7 +7,7 @@
 const cache = new Map()
 
 // listo: promesa que se cumple cuando el video ya se puede reproducir entero
-function video(url) {
+function video(url, prioridad) {
   const v = document.createElement('video')
   v.muted = true
   v.defaultMuted = true
@@ -17,10 +17,11 @@ function video(url) {
   v.setAttribute('playsinline', '')
   v.setAttribute('disableremoteplayback', '')
   v.setAttribute('aria-hidden', 'true')
-  v.listo = fetch(url)
+  v.listo = fetch(url, { priority: prioridad })
     .then((r) => { if (!r.ok) throw new Error(`${r.status} ${url}`); return r.blob() })
     .then((b) => new Promise((res, rej) => {
-      v.addEventListener('canplaythrough', () => res(v), { once: true })
+      // El blob ya está completo. Basta con que se pueda iniciar la reproducción.
+      v.addEventListener('canplay', () => res(v), { once: true })
       v.addEventListener('error', () => rej(v.error), { once: true })
       v.src = URL.createObjectURL(b)
       v.load()
@@ -45,7 +46,12 @@ export function precargarInterior(interior) {
   if (!interior) return null
   let c = cache.get(interior)
   if (!c) {
-    c = { estadio: imagen(interior.estadio), foto: imagen(interior.dentro), entrar: video(interior.entrar), salir: video(interior.salir) }
+    c = {
+      estadio: imagen(interior.estadio),
+      foto: imagen(interior.dentro),
+      entrar: video(interior.entrar, 'high'),
+      salir: video(interior.salir, 'low'),
+    }
     cache.set(interior, c)
   }
   return c
