@@ -101,6 +101,8 @@ export default function CanchaZoom({ sectionRef, rangeRef, recorridoRef }) {
     let raf = 0, last = performance.now(), dirty = true
     let progress = -1, cuadro = -1, drawnAt = -1, visible = null, velo = '', moviendo = false
     let final = fondo.classList.contains('zoom__fondo--final')
+    let llegadaPalcos = null
+    const aviso = fondo.querySelector('.palcos__aviso')
     // marcador: encendido (la 1.ª vez que la cámara llega; ya no se apaga) · ve (la pantalla está en el
     // fotograma pintado) · fin (cámara quieta al final: la guía "Sube para volver") · pintado: el
     // último fotograma pintado entero (zoom < 1000 ≤ paneo)
@@ -204,7 +206,8 @@ export default function CanchaZoom({ sectionRef, rangeRef, recorridoRef }) {
       const tramo = (a, b) => clamp((y - a) / Math.max(1, b - a))
       const t = y < P.clientes ? EN_CLIENTES * tramo(P.inicio, P.clientes)
         : EN_CLIENTES + (1 - EN_CLIENTES) * tramo(P.clientes, P.pantalla)
-      const tp = tramo(P.pantalla, P.fin)
+      // El navegador puede redondear la parada una fracción de píxel hacia el paneo.
+      const tp = !movil && y <= P.pantalla + 1 ? 0 : tramo(P.pantalla, P.fin)
       // al llegar al final el video alcanza al scroll más rápido (los palcos aparecen enseguida)
       progress = progress < 0 ? t : progress + (t - progress) * (1 - Math.exp(-dt * (t > 0.9 ? 26 : 12)))
       if (Math.abs(t - progress) < 0.0005) progress = t
@@ -234,13 +237,25 @@ export default function CanchaZoom({ sectionRef, rangeRef, recorridoRef }) {
       // fotograma: del zoom (mezcla de vecinos, se mueve poco entre uno y otro) o, ya en el paneo, del
       // paneo SIN mezclar, siempre uno entero: ahí la mezcla de dos vecinos se vería doble (borrosa)
       const f = avance > 0 ? 1000 + Math.round(cuadro) : progress * (COUNT - 1)
-      if (dirty || Math.abs(f - drawnAt) > 0.01) {
+      if (dirty || Math.abs(f - drawnAt) > 0.01 || (!movil && f === COUNT - 1 && drawnAt !== f)) {
         const enPaneo = f >= 1000 && framesPaneo.current.some(Boolean)   // (sin cargar aún: los palcos)
         const completo = enPaneo ? pintar(framesPaneo.current, PANEO, f - 1000, false) : pintar(frames.current, COUNT, Math.min(f, COUNT - 1))
         // si el fotograma pedido faltaba (se pintó el más cercano), se reintenta en el cuadro siguiente
         drawnAt = completo && (enPaneo || f < 1000) ? f : -1
         if (drawnAt >= 0) pintado = drawnAt
         dirty = false
+      }
+      // Primera visita en escritorio: esperar el encuadre final y la entrada del aviso.
+      if (!movil && !fondo.hasAttribute('data-palcos-escritorio')) {
+        if (!final || Math.abs(y - P.pantalla) > 2) llegadaPalcos = null
+        else {
+          llegadaPalcos ??= now
+          // Si falla el último archivo, permitir continuar con el cuadro más cercano.
+          const cuadroListo = drawnAt === COUNT - 1 || now - llegadaPalcos > 10000
+          if (cuadroListo && !aviso.getAnimations().length && now > llegadaPalcos) {
+            fondo.dataset.palcosEscritorio = 'true'
+          }
+        }
       }
       // la pantalla gigante se enciende la primera vez que el último fotograma del paneo está pintado
       // (y el scroll llegando al final). Desde ahí la info no se apaga: sigue a la pantalla en cada
