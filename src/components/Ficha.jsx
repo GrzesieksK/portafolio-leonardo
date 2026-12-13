@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
-import { PERFIL, DATOS, EDUCACION, HERRAMIENTAS, EXPERIENCIA } from '../data/perfil.js'
+import { PERFIL, DATOS, EDUCACION, HERRAMIENTAS, EXPERIENCIA, ENLACE_GMAIL } from '../data/perfil.js'
 import { ICONOS } from '../intro/iconos.js'
 import Bandera from './Bandera.jsx'
 import './Ficha.css'
@@ -217,7 +217,7 @@ export default function Ficha({ fase, cartaRef, onFin, onCerrar }) {
               </span>
             </div>
             <div className="ficha__botones" data-f style={d(7)}>
-              <a className="ficha__boton ficha__boton--contacto t-label" href={enlaces.gmail} {...afuera} title="Escribirme por Gmail">
+              <a className="ficha__boton ficha__boton--contacto t-label" {...ENLACE_GMAIL} title="Escribirme por Gmail">
                 Contáctame <span aria-hidden="true">→</span>
               </a>
               <a className="ficha__boton ficha__boton--cv t-label" href={DATOS.cv} {...afuera} title="Abrir mi CV (PDF)">

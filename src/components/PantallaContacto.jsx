@@ -1,4 +1,4 @@
-import { DATOS } from '../data/perfil.js'
+import { DATOS, ENLACE_GMAIL } from '../data/perfil.js'
 import './Marcador.css'
 
 /*
@@ -92,7 +92,7 @@ export default function PantallaContacto({ ref, contexto = 'general', enfocable 
           </div>
 
           <div className="marcador__botones">
-            <a className="marcador__boton marcador__boton--contacto t-label" href={enlaces.gmail} {...afuera} tabIndex={tab} title="Escribirme por Gmail">
+            <a className="marcador__boton marcador__boton--contacto t-label" {...ENLACE_GMAIL} tabIndex={tab} title="Escribirme por Gmail">
               Contáctame <span aria-hidden="true">→</span>
             </a>
             <a className="marcador__boton marcador__boton--cv t-label" href={DATOS.cv} {...afuera} tabIndex={tab} title="Abrir mi CV (PDF)">
