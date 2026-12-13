@@ -113,7 +113,11 @@ export function useHeroScroll({ rangeRef, nextRef, divisionRef, zoomRef, zoomRan
       if (t < 1) raf = requestAnimationFrame(run)
       else tween = null
     }
+    const esperaPalcos = (zoom) => zoom && !zoom.hasAttribute('data-palcos-movil')
+      && !zoom.querySelector('.zoom__fondo[data-palcos-escritorio]')
     const animateTo = (y) => {
+      const zoom = zoomRef?.current
+      if (esperaPalcos(zoom) && y > Math.round(zoom.getBoundingClientRect().top + window.scrollY)) return
       cancelAnimationFrame(raf)
       native = false
       tween = { from: window.scrollY, to: Math.round(y), start: performance.now(), dur: STEP_MS }
@@ -187,6 +191,13 @@ export function useHeroScroll({ rangeRef, nextRef, divisionRef, zoomRef, zoomRan
     // mientras el scroll libre siga moviéndose (inercia), se espera a que pare
     const onScroll = () => {
       const zoom = zoomRef?.current
+      if (esperaPalcos(zoom)) {
+        const distancia = zoom.getBoundingClientRect().top
+        if (distancia < -1) {
+          window.scrollTo(0, Math.round(window.scrollY + distancia))
+          return
+        }
+      }
       if (zoom?.hasAttribute('data-palcos-movil')) {
         const distancia = zoom.getBoundingClientRect().top
         const llegada = Math.round(window.scrollY + distancia)
